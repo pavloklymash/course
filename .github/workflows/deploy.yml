@@ -25,7 +25,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build
+      # На GitHub Pages сайт лежить у папці /course, тому дописуємо її до шляхів. На своєму домені це не потрібно
+      - run: npm run build -- --base /course
+      - run: |
+          sed -i -E 's#(href|src)="/(course/|/)?#\1="/course/#g' dist/index.html
+          sed -i 's#"src": "/#"src": "/course/#g' dist/site.webmanifest
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
