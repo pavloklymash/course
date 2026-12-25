@@ -1,0 +1,37 @@
+{
+  "label": "beyond learning",
+  "title": "Больше, {br}чем просто курс",
+  "cards": [
+    {
+      "theme": "yellow",
+      "text": "Мы начнем искать\nреальных клиентов уже\nво время обучения",
+      "paper": "beyond/paper-yellow.webp",
+      "paperMobile": "beyond/mobile-yellow.webp",
+      "icons": [
+        "beyond/dollar.png"
+      ]
+    },
+    {
+      "theme": "dark",
+      "text": "Получишь мой личный\nнабор инструментов\nи материалов для работы",
+      "paper": "beyond/paper-dark.webp",
+      "paperMobile": "beyond/mobile-dark.webp",
+      "icons": [
+        "beyond/tools.png"
+      ]
+    },
+    {
+      "theme": "white",
+      "text": "Будешь получать поддержку\nи обратную связь лично от меня\nна протяжении всего обучения",
+      "paper": "beyond/paper-white.webp",
+      "paperMobile": "beyond/mobile-white.webp",
+      "icons": [
+        "beyond/bubble-1.png",
+        "beyond/bubble-2.png"
+      ]
+    }
+  ],
+  "images": {
+    "line": "levels/line-long.png"
+  }
+}

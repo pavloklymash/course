@@ -1,0 +1,14 @@
+---
+// Текст із ручними переносами: \n — перенос лише на десктопі, {br} — лише на телефоні
+interface Props {
+  text: string;
+}
+
+const html = Astro.props.text
+  .replaceAll('&', '&amp;')
+  .replaceAll('<', '&lt;')
+  .replaceAll('\n', ' <br class="only-desktop">')
+  .replaceAll('{br}', ' <br class="only-mobile">');
+---
+
+<Fragment set:html={html} />

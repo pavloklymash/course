@@ -1,0 +1,25 @@
+---
+// Папір і скотч віддаємо як є: повторне стиснення <Image> з'їдає волокна й робить фактуру розмитою
+import type { HTMLAttributes } from 'astro/types';
+import { image, srcset } from '../utils/assets';
+
+interface Props extends Omit<HTMLAttributes<'img'>, 'src'> {
+  src: string;
+  mobile?: string; // інший аркуш для екранів до 768px
+}
+
+const { src, mobile, alt = '', ...rest } = Astro.props;
+const file = image(src);
+---
+
+<picture>
+  {mobile && <source media="(max-width: 767.98px)" srcset={srcset(mobile)} />}
+  <img src={file.src} width={file.width} height={file.height} alt={alt} loading="lazy" decoding="async" {...rest} />
+</picture>
+
+<style>
+  /* Обгортка не впливає на верстку: розміри й місце задає секція для самої картинки */
+  picture {
+    display: contents;
+  }
+</style>

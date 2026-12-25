@@ -1,0 +1,37 @@
+---
+// Іконка, складена з окремих деталей (промені, стрілка, стовпчики…), щоб кожну можна було анімувати.
+// Усі деталі — це та сама картинка, обрізана за контуром: контури лежать у utils/icon-parts.json,
+// рухи — в utils/icon-animations.ts. Розмір, колір і поворот задає секція
+import type { HTMLAttributes } from 'astro/types';
+import parts from '../utils/icon-parts.json';
+import { image } from '../utils/assets';
+
+interface Props extends Omit<HTMLAttributes<'span'>, 'class'> {
+  src: keyof typeof parts;
+  class?: string;
+}
+
+const { src, class: className, ...rest } = Astro.props;
+---
+
+<span class:list={['animated-icon', className]} data-icon={src} aria-hidden="true" style={{ '--icon': `url("${image(src).src}")` }} {...rest}>
+  {parts[src].map((part) => (
+    <span class="reveal" data-part={part.name} data-dir={'dir' in part ? part.dir.join(' ') : undefined}>
+      <span class="part" style={{ 'clip-path': 'clip' in part ? part.clip : undefined, 'transform-origin': part.origin }}></span>
+    </span>
+  ))}
+</span>
+
+<style>
+  .reveal,
+  .part {
+    position: absolute;
+    inset: 0;
+  }
+
+  .part {
+    background: var(--icon-color, currentColor);
+    mask: var(--icon) center / 100% 100% no-repeat;
+    transition: background-color 0.35s;
+  }
+</style>

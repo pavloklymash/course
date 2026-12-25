@@ -1,0 +1,40 @@
+---
+// Малюнок, який можна «намалювати від руки»: товста лінія йде за його контуром (utils/drawings.json),
+// а сама картинка працює як маска, тому в кінці видно рівно те, що в макеті.
+// Анімація — drawIcon в utils/icon-animations.ts. Розмір, колір і поворот задає секція
+import type { HTMLAttributes } from 'astro/types';
+import drawings from '../utils/drawings.json';
+import { image, svg } from '../utils/assets';
+
+interface Props extends Omit<HTMLAttributes<'svg'>, 'class'> {
+  src: keyof typeof drawings;
+  class?: string;
+}
+
+const { src, class: className, ...rest } = Astro.props;
+const { width, height, stroke, paths } = drawings[src];
+const picture = src.endsWith('.svg') ? svg(src) : image(src).src;
+const id = `drawing-${src.replace(/\W/g, '-')}`;
+---
+
+<svg class:list={['drawn-icon', className]} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true" {...rest}>
+  <mask id={id} class="shape" maskUnits="userSpaceOnUse" x="0" y="0" width={width} height={height}>
+    <image href={picture} width={width} height={height} />
+  </mask>
+  <g mask={`url(#${id})`}>
+    {paths.map((path) => <path class="stroke" d={path} pathLength="1" stroke-width={stroke} />)}
+  </g>
+</svg>
+
+<style>
+  .shape {
+    mask-type: alpha;
+  }
+
+  .stroke {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

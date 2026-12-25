@@ -1,0 +1,25 @@
+{
+  "notes": [
+    {
+      "theme": "yellow",
+      "text": "Лучшие выпускники получат\n{br}возможность работать с моей\nстудией {br}над реальными проектами",
+      "paper": "bonus/paper-yellow.webp",
+      "paperMobile": "bonus/mobile-yellow.webp",
+      "icon": "beyond/dollar.png",
+      "holder": "bonus/clip.webp"
+    },
+    {
+      "theme": "dark",
+      "title": "Бонус для VIP:",
+      "text": "При получении заказа, мы сможем\n{br}реализовать его вместе — от первого\n{br}общения с клиентом до сдачи проекта",
+      "paper": "bonus/paper-dark.webp",
+      "paperMobile": "bonus/mobile-dark.webp",
+      "icon": "bonus/crown.png",
+      "holder": "bonus/pin.webp"
+    }
+  ],
+  "images": {
+    "texture": "common/dark-texture-3.webp",
+    "textureMobile": "common/mobile-texture-3.webp"
+  }
+}

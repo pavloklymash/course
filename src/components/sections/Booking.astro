@@ -1,0 +1,443 @@
+---
+// Форма бронювання місця. Відкривається кнопками з атрибутом data-booking="назва тарифу"
+import Paper from '../Paper.astro';
+import Button from '../Button.astro';
+import content from '../../content/booking.json';
+import { image, svg } from '../../utils/assets';
+
+const { title, text, close, fields, error, button, images, sent, chat, failed, endpoint, telegram, message } = content;
+---
+
+<dialog
+  class="booking"
+  aria-labelledby="booking-title"
+  data-endpoint={endpoint}
+  data-telegram={telegram}
+  data-message={message}
+  style={{ '--cross': `url("${image(images.cross).src}")`, '--input': `url("${svg(images.input)}")` }}
+>
+  <div class="sheet">
+    <Paper class="paper" src={images.paper} />
+    <img class="crown" src={svg(images.crown)} alt="" loading="lazy" />
+    <button class="close" type="button" aria-label={close}></button>
+
+    <form class="form" novalidate>
+      <h2 class="title" id="booking-title">{title}</h2>
+      <p class="text">{text}</p>
+
+      {fields.map((field) => (
+        <div class="field">
+          <div class="caption">
+            <label for={`booking-${field.name}`}>{field.label}</label>
+            <span class="error" id={`booking-${field.name}-error`} hidden>{error}</span>
+          </div>
+          <div class="box">
+            <input
+              class="input"
+              id={`booking-${field.name}`}
+              name={field.name}
+              type="text"
+              placeholder={field.placeholder}
+              data-placeholder={field.placeholder}
+              data-error={error}
+              autocomplete={field.autocomplete as 'off'}
+              pattern={field.pattern}
+              required={field.required}
+              maxlength="100"
+              aria-describedby={`booking-${field.name}-error`}
+            />
+          </div>
+        </div>
+      ))}
+
+      <p class="failed" role="alert" hidden>{failed}</p>
+      <div class="action">
+        <Button type="submit" wide>{button}</Button>
+      </div>
+    </form>
+
+    {[{ name: 'sent', ...sent }, { name: 'chat', ...chat }].map((result) => (
+      <div class="result" data-result={result.name} tabindex="-1" hidden>
+        <p class="title">{result.title}</p>
+        <p class="text">{result.text}</p>
+      </div>
+    ))}
+  </div>
+</dialog>
+
+<script>
+  import { gsap } from 'gsap';
+
+  const dialog = document.querySelector<HTMLDialogElement>('.booking')!;
+  const sheet = dialog.querySelector<HTMLElement>('.sheet')!;
+  const form = dialog.querySelector<HTMLFormElement>('.form')!;
+  const failed = dialog.querySelector<HTMLElement>('.failed')!;
+  const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+  const inputs = [...form.querySelectorAll<HTMLInputElement>('.input')];
+  const results = [...dialog.querySelectorAll<HTMLElement>('.result')];
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let plan = '';
+
+  function open(name: string) {
+    plan = name;
+    form.hidden = false;
+    results.forEach((result) => (result.hidden = true));
+    failed.hidden = true;
+    // Смуга прокрутки зникне: запам'ятовуємо її ширину, щоб сторінка під формою не поїхала вбік
+    const root = document.documentElement;
+    root.style.setProperty('--scrollbar', `${window.innerWidth - root.clientWidth}px`);
+    dialog.showModal();
+    if (reduced.matches) return;
+    gsap.fromTo(dialog, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power1.out', overwrite: true });
+    gsap.fromTo(sheet, { y: sheet.offsetHeight * 0.06, scale: 0.97 }, { y: 0, scale: 1, duration: 0.6, ease: 'power3.out', overwrite: true });
+  }
+
+  function close() {
+    if (reduced.matches) return dialog.close();
+    gsap.to(sheet, { y: sheet.offsetHeight * 0.03, duration: 0.25, ease: 'power1.in', overwrite: true });
+    gsap.to(dialog, { opacity: 0, duration: 0.25, ease: 'power1.in', overwrite: true, onComplete: () => dialog.close() });
+  }
+
+  function showResult(name: string) {
+    const result = results.find((item) => item.dataset.result === name)!;
+    form.reset();
+    update();
+    form.hidden = true;
+    result.hidden = false;
+    result.focus();
+    if (!reduced.matches) gsap.from(result, { opacity: 0, duration: 0.5, ease: 'power1.out' });
+  }
+
+  // Заповнене поле жовте; кнопка жовтіє, коли все обов'язкове введено правильно
+  function update() {
+    inputs.forEach((input) => input.classList.toggle('filled', input.value.trim() !== ''));
+    form.classList.toggle('ready', form.checkValidity());
+  }
+
+  // У порожньому полі помилка стоїть на місці підказки, у заповненому — поруч із назвою, щоб не стирати введене
+  function setError(input: HTMLInputElement, invalid: boolean) {
+    const text = document.getElementById(input.getAttribute('aria-describedby')!)!;
+    input.classList.toggle('invalid', invalid);
+    input.setAttribute('aria-invalid', String(invalid));
+    input.placeholder = (invalid ? input.dataset.error : input.dataset.placeholder) ?? '';
+    text.hidden = !invalid || input.value.trim() === '';
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-booking]').forEach((button) => {
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      open(button.dataset.booking!);
+    });
+  });
+
+  dialog.querySelector('.close')!.addEventListener('click', close);
+  // Натискання повз аркуш. Саме pointerdown: інакше форма закриється, якщо виділяти текст і відпустити мишку зовні
+  dialog.addEventListener('pointerdown', (event) => {
+    if (event.target === dialog) close();
+  });
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    close();
+  });
+
+  inputs.forEach((input) => {
+    input.addEventListener('input', () => {
+      setError(input, false);
+      update();
+    });
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    inputs.forEach((input) => setError(input, !input.checkValidity()));
+    const wrong = inputs.find((input) => !input.checkValidity());
+    if (wrong) return wrong.focus();
+
+    const values: Record<string, string> = { plan };
+    inputs.forEach((input) => (values[input.name] = input.value.trim()));
+    const { endpoint, telegram, message } = dialog.dataset;
+
+    // Адреси для заявок ще немає — відкриваємо чат із готовим повідомленням
+    if (!endpoint) {
+      const text = message!.replace(/\{(\w+)\}/g, (_, key) => values[key] || '—');
+      window.open(`${telegram}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      return showResult('chat');
+    }
+
+    failed.hidden = true;
+    submit.disabled = true;
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(values),
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      showResult('sent');
+    } catch {
+      failed.hidden = false;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+</script>
+
+<style>
+  /* Сам dialog — затемнення й легке розмиття на весь екран, аркуш лежить усередині */
+  .booking {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    background: var(--color-overlay);
+    backdrop-filter: blur(calc(8 * var(--u)));
+    color: var(--color-light);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .booking[open] {
+    display: grid;
+  }
+
+  .booking::backdrop {
+    background: none;
+  }
+
+  :global(html:has(.booking[open])) {
+    overflow: hidden;
+    padding-right: var(--scrollbar, 0); /* місце зниклої смуги прокрутки */
+  }
+
+  .sheet {
+    position: relative;
+    isolation: isolate;
+    width: calc(588 * var(--u));
+    min-height: calc(760 * var(--u));
+    margin: auto;
+    padding: calc(45 * var(--u)) calc(37 * var(--u)) calc(38 * var(--u));
+  }
+
+  .paper {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+  }
+
+  .crown {
+    position: absolute;
+    top: calc(46 * var(--u));
+    left: calc(438 * var(--u));
+    width: calc(64 * var(--u));
+    transform: translate(-50%, -50%) rotate(38.8deg);
+    pointer-events: none;
+  }
+
+  .close {
+    position: absolute;
+    top: calc(12 * var(--u));
+    right: calc(18 * var(--u));
+    width: calc(64 * var(--u));
+    height: calc(66 * var(--u));
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .close::before {
+    content: '';
+    position: absolute;
+    inset: calc(11 * var(--u));
+    background: var(--color-accent);
+    mask: var(--cross) center / 100% 100% no-repeat;
+    transition: background-color 0.2s;
+  }
+
+  .close:hover::before,
+  .close:focus-visible::before {
+    background: var(--color-accent-hover);
+  }
+
+  .title {
+    font-family: var(--font-heading);
+    font-size: var(--text-form-title);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-heading);
+    text-align: center;
+    text-transform: uppercase;
+    white-space: pre-line;
+  }
+
+  .text {
+    width: calc(396 * var(--u));
+    margin: calc(14 * var(--u)) auto 0;
+    font-size: var(--text-form);
+    text-align: center;
+  }
+
+  .field {
+    margin-top: calc(18 * var(--u));
+  }
+
+  .text + .field {
+    margin-top: calc(31 * var(--u));
+  }
+
+  .caption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-inline: calc(20 * var(--u));
+    font-size: var(--text-form);
+    font-weight: var(--weight-bold);
+  }
+
+  .error,
+  .failed {
+    color: var(--color-error);
+    font-size: var(--text-form-note);
+    font-weight: var(--weight-medium);
+  }
+
+  .box {
+    position: relative;
+    height: calc(68 * var(--u));
+    margin-top: calc(9 * var(--u));
+  }
+
+  .box::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-light);
+    mask: var(--input) center / 100% 100% no-repeat;
+    transition: background-color 0.2s;
+    pointer-events: none;
+  }
+
+  .box:has(.filled)::before,
+  .box:focus-within::before {
+    background: var(--color-accent);
+  }
+
+  .box:has(.invalid)::before {
+    background: var(--color-error);
+  }
+
+  .input {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding-inline: calc(31 * var(--u));
+    padding-bottom: 0.15em; /* у шрифті літери сидять нижче середини рядка, піднімаємо їх у центр поля */
+    border: 0;
+    border-radius: var(--radius-input);
+    outline: none;
+    background: none;
+    color: var(--color-accent);
+    font-size: var(--text-form-input);
+    line-height: 1.3;
+  }
+
+  .input::placeholder {
+    color: var(--color-placeholder);
+    opacity: 1;
+  }
+
+  .input.invalid,
+  .input.invalid::placeholder {
+    color: var(--color-error);
+  }
+
+  .failed {
+    margin-top: calc(12 * var(--u));
+    text-align: center;
+  }
+
+  .action {
+    margin-top: calc(28 * var(--u));
+    text-align: center;
+  }
+
+  .form {
+    --button-color: var(--color-light);
+    --button-hover: var(--color-heading);
+  }
+
+  .form.ready {
+    --button-color: var(--color-accent);
+    --button-hover: var(--color-accent-hover);
+  }
+
+  .result {
+    display: grid;
+    align-content: center;
+    min-height: calc(660 * var(--u));
+    outline: none;
+  }
+
+  .form[hidden],
+  .result[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 767.98px) {
+    .sheet {
+      width: calc(343 * var(--u));
+      min-height: calc(500 * var(--u));
+      padding: calc(44 * var(--u)) calc(20 * var(--u)) calc(26 * var(--u));
+    }
+
+    .crown {
+      top: calc(38 * var(--u));
+      left: calc(262 * var(--u));
+      width: calc(42 * var(--u));
+    }
+
+    .close {
+      top: calc(4 * var(--u));
+      right: calc(6 * var(--u));
+      width: calc(46 * var(--u));
+      height: calc(48 * var(--u));
+    }
+
+    .text {
+      width: calc(290 * var(--u));
+      margin-top: calc(10 * var(--u));
+    }
+
+    .field {
+      margin-top: calc(12 * var(--u));
+    }
+
+    .text + .field {
+      margin-top: calc(18 * var(--u));
+    }
+
+    .caption {
+      padding-inline: calc(14 * var(--u));
+    }
+
+    .box {
+      height: calc(50 * var(--u));
+      margin-top: calc(5 * var(--u));
+    }
+
+    .input {
+      padding-inline: calc(20 * var(--u));
+    }
+
+    .action {
+      margin-top: calc(18 * var(--u));
+    }
+
+    .result {
+      min-height: calc(420 * var(--u));
+    }
+  }
+</style>

@@ -1,0 +1,79 @@
+---
+// Темний фон із заломами паперу, спільний для кількох секцій поспіль.
+// Лягає під вміст найближчого позиціонованого блоку.
+// last — фон плавно зникає трохи нижче блоку
+// offset — з якої висоти малюнка (px макета) продовжити фон; без нього фон плавно починається під попередньою секцією
+import { getImage } from 'astro:assets';
+import { image } from '../utils/assets';
+
+interface Props {
+  offset?: number;
+  mobileOffset?: number; // те саме для мобільного макета
+  last?: boolean;
+}
+
+const { offset, mobileOffset = 0, last } = Astro.props;
+const texture = await getImage({ src: image('common/dark-texture.jpg') });
+---
+
+<div
+  class:list={['texture', { start: offset === undefined, last }]}
+  style={{ '--texture': `url("${texture.src}")`, '--offset': offset ?? 0, '--mobile-texture': `url("${image('common/mobile-texture-1.webp').src}")`, '--mobile-offset': mobileOffset }}
+>
+</div>
+
+<style>
+  .texture {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--texture) center calc(var(--offset) * -1 * var(--u)) / 100% auto no-repeat;
+  }
+
+  /* Малюнок обривається за 26px нижче блоку 4, тож до цього місця він має повністю згаснути */
+  .last {
+    bottom: calc(-24 * var(--u));
+    mask-image: linear-gradient(
+      to top,
+      transparent,
+      rgb(0 0 0 / 0.03) calc(40 * var(--u)),
+      rgb(0 0 0 / 0.12) calc(85 * var(--u)),
+      rgb(0 0 0 / 0.28) calc(135 * var(--u)),
+      rgb(0 0 0 / 0.5) calc(195 * var(--u)),
+      rgb(0 0 0 / 0.75) calc(265 * var(--u)),
+      rgb(0 0 0 / 0.93) calc(335 * var(--u)),
+      #000 calc(400 * var(--u))
+    );
+  }
+
+  .start {
+    top: calc(-340 * var(--u));
+    mask-image: linear-gradient(
+      transparent calc(80 * var(--u)),
+      rgb(0 0 0 / 0.02) calc(120 * var(--u)),
+      rgb(0 0 0 / 0.16) calc(229 * var(--u)),
+      rgb(0 0 0 / 0.5) calc(338 * var(--u)),
+      rgb(0 0 0 / 0.84) calc(447 * var(--u)),
+      rgb(0 0 0 / 0.98) calc(556 * var(--u)),
+      #000 calc(600 * var(--u))
+    );
+  }
+
+  @media (max-width: 767.98px) {
+    /* Мобільний малюнок уже з плавними краями: починається за 201px над першим блоком, закінчується за 117px під останнім */
+    .texture {
+      background: var(--mobile-texture) center calc(var(--mobile-offset) * -1 * var(--u)) / 100% auto no-repeat;
+      mask-image: none;
+    }
+
+    .start {
+      top: calc(-201 * var(--u));
+      /* На високих екранах під зупиненими картками видно місце нижче блоку: фон іде далі, під наступну секцію */
+      bottom: calc(-500 * var(--u));
+    }
+
+    .last {
+      bottom: calc(-117 * var(--u));
+    }
+  }
+</style>

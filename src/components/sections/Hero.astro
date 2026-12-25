@@ -1,0 +1,696 @@
+---
+import { Image, getImage } from 'astro:assets';
+import DrawnIcon from '../DrawnIcon.astro';
+import Button from '../Button.astro';
+import content from '../../content/hero.json';
+import { image, srcset, svg } from '../../utils/assets';
+
+const { title, description, button, features, start, intro, tag, motto, images } = content;
+const screenMask = `url("${svg(images.phoneScreenMask)}")`;
+const poster = await getImage({ src: image(images.phoneScreen.src) });
+---
+
+<section class="hero">
+  <picture>
+    <source media="(max-width: 767.98px)" srcset={srcset(images.backgroundMobile)} />
+    <Image class="background" src={image(images.background)} alt="" width={1920} loading="eager" />
+  </picture>
+
+  <div class="stage">
+    <h1 class="title">
+      {title.map((word, i) => <span class={`word word-${i + 1}`} data-intro>{word}{' '}</span>)}
+    </h1>
+
+    <Image class="star" src={image(images.star)} alt="" loading="eager" data-intro />
+
+    <div class="phone-shadow"></div>
+    <Image class="hand" src={image(images.hand)} alt="" width={1582} loading="eager" />
+    <div class="phone">
+      <Image class="phone-frame" src={image(images.phoneFrame)} alt="" width={702} loading="eager" />
+      <video
+        class="phone-screen"
+        src={intro.video}
+        poster={poster.src}
+        aria-label={images.phoneScreen.alt}
+        style={{ '--mask': screenMask }}
+        autoplay
+        muted
+        loop
+        playsinline
+      />
+    </div>
+
+    <div class="start" style={{ '--date-line': `url("${image(images.dateLine).src}")` }}>
+      <DrawnIcon class="scribble" src={images.scribble as 'hero/scribble.svg'} data-intro />
+      <span class="start-label" data-intro>{start.label}</span>
+      <span class="start-date" data-intro>{start.date}</span>
+    </div>
+
+    <div class="fade"></div>
+    <Image class="hand hand-front" src={image(images.hand)} alt="" width={1582} loading="eager" />
+
+    <p class="intro" data-intro>{intro.lines.map((line) => <span>{line}{' '}</span>)}</p>
+    <DrawnIcon class="arrow" src={images.arrow as 'hero/arrow.png'} data-intro />
+    <button
+      class="play"
+      type="button"
+      aria-label={intro.playLabel}
+      data-play-label={intro.playLabel}
+      data-pause-label={intro.pauseLabel}
+    >
+      <img class="play-ring" src={svg(images.playRing)} alt="" />
+      <img class="play-icon" src={svg(images.play)} alt="" />
+    </button>
+
+    <ul class="features" data-intro>
+      {
+        features.map((feature) => (
+          <li>
+            <img src={svg(images.check)} alt="" width="22" height="18" />
+            {feature}
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="motto" data-intro>
+      <img src={svg(images.motto)} alt="" width="20" height="16" />
+      {motto.map((line) => <span>{line}{' '}</span>)}
+    </p>
+
+    <p class="tag" data-intro>
+      <span>{tag[0]}</span>
+      <span class="cross">{images.cross.map((src) => <img src={svg(src)} alt="" />)}</span>
+      <span>{tag[1]}</span>
+    </p>
+
+    <img class="crown" src={svg(images.crown)} alt="" data-intro />
+
+    <div class="info">
+      <p class="description" data-intro>
+        <span class="accent">{description.accent}</span>{' '}{description.text}
+      </p>
+      <Button href={button.href}>{button.text}</Button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { drawIcon } from '../../utils/icon-animations';
+
+  // Поява першого екрана: текст → корона й зірочка → малюються стрілка до телефона й коло навколо дати
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const hero = document.querySelector<HTMLElement>('.hero')!;
+    const timeline = gsap.timeline();
+    const sketch = (selector: string, duration: number) => drawIcon(hero.querySelector(selector)!, duration, false);
+
+    // Далі видимістю керує лінія часу, а не CSS
+    hero.classList.add('ready');
+    gsap.set('.hero .start', { '--drawn': '0%' }); // риски під датою ще немає
+
+    // Ховаємо одразу окремою командою (from разом із clearProps на мить показує готовий вигляд), потім повертаємо до вигляду з CSS
+    const appear = (selector: string, hidden: gsap.TweenVars, duration: number, stagger: number, at: number) => {
+      const elements = [...hero.querySelectorAll(selector)];
+      const opacities = elements.map((element) => getComputedStyle(element).opacity);
+      gsap.set(elements, { opacity: 0, force3D: false, ...hidden });
+      const shown = 'scale' in hidden ? { scale: 1 } : 'yPercent' in hidden ? { yPercent: 0 } : {};
+      timeline.to(
+        elements,
+        { opacity: (i: number) => opacities[i], ...shown, duration, stagger, ease: 'power2.out', force3D: false, clearProps: 'opacity,transform' },
+        at,
+      );
+    };
+
+    appear('.word', { yPercent: 22 }, 0.8, 0.12, 0.1);
+    appear('.description, .info .button', { yPercent: 20 }, 0.7, 0.12, 0.6);
+    appear('.features, .motto, .tag', {}, 0.7, 0.12, 0.8);
+    appear('.star, .crown', { scale: 0.6 }, 0.7, 0.15, 1);
+    appear('.intro', {}, 0.5, 0, 1.2);
+    appear('.start-label, .start-date', {}, 0.6, 0.25, 1.7);
+    timeline
+      .add(sketch('.arrow', 2.2), 1.4)
+      .add(sketch('.scribble', 2.4), 1.5)
+      .to('.hero .start', { '--drawn': '100%', duration: 0.8, ease: 'sine.inOut' }, 2.45); // дата вже на місці
+  });
+
+  // Прев'ю грає без звуку по колу. Клік по телефону — спочатку зі звуком,
+  // наступні кліки — пауза / продовження. Після кінця повертається прев'ю.
+  const phone = document.querySelector<HTMLElement>('.hero .phone')!;
+  const video = phone.querySelector('video')!;
+  const button = document.querySelector<HTMLButtonElement>('.hero .play')!;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const update = () => {
+    const watching = !video.muted && !video.paused;
+    button.classList.toggle('is-hidden', watching);
+    button.setAttribute(
+      'aria-label',
+      (watching ? button.dataset.pauseLabel : button.dataset.playLabel) ?? '',
+    );
+  };
+
+  const showPreview = () => {
+    video.muted = true;
+    video.loop = true;
+    video.currentTime = 0;
+    if (!reducedMotion) video.play().catch(() => {});
+    update();
+  };
+
+  const toggle = () => {
+    if (video.muted) {
+      video.muted = false;
+      video.loop = false;
+      video.currentTime = 0;
+      video.play().catch(showPreview);
+    } else if (video.paused) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  };
+
+  if (reducedMotion) {
+    video.autoplay = false;
+    video.pause();
+  }
+
+  phone.addEventListener('click', toggle);
+  button.addEventListener('click', toggle);
+  video.addEventListener('play', update);
+  video.addEventListener('pause', update);
+  video.addEventListener('ended', showPreview);
+</script>
+
+<style>
+  /* Екрани від 768px. Мобільна версія буде окремо */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-bg);
+  }
+
+  .background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(1280 * var(--u));
+    max-width: none;
+    object-fit: cover;
+  }
+
+  .stage {
+    position: relative;
+    width: calc(1920 * var(--u));
+    height: calc(1200 * var(--u));
+    margin-inline: auto;
+  }
+
+  .stage > :not(.title) {
+    position: absolute;
+  }
+
+  /* Поки скрипт не запустив появу, елементи сховані, щоб нічого не блимало */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .hero:not(.ready) [data-intro],
+    :global(.js) .hero:not(.ready) .info :global(.button) {
+      opacity: 0;
+    }
+
+    :global(.js) .hero:not(.ready) .start {
+      --drawn: 0%;
+    }
+  }
+
+  /* Заголовок */
+  .word {
+    position: absolute;
+    /* запас зверху, щоб градієнт не обрізав «Й» */
+    padding-top: 0.1em;
+    margin-top: -0.108em;
+    background: var(--grain), var(--gradient-h1);
+    background-clip: text;
+    color: transparent;
+    font-family: var(--font-heading);
+    font-size: var(--text-h1);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-h1);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .word-1 {
+    top: calc(137 * var(--u));
+    left: calc(232 * var(--u));
+  }
+
+  .word-2 {
+    top: calc(351 * var(--u));
+    left: calc(59 * var(--u));
+  }
+
+  .word-3 {
+    top: calc(359 * var(--u));
+    left: calc(1102 * var(--u));
+  }
+
+  .word-4 {
+    top: calc(552 * var(--u));
+    left: calc(1222 * var(--u));
+  }
+
+  /* Телефон у руці */
+  .phone-shadow {
+    top: calc(329.6 * var(--u));
+    left: calc(811.7 * var(--u));
+    width: calc(345.6 * var(--u));
+    height: calc(724.4 * var(--u));
+    background: var(--color-bg);
+    filter: blur(calc(45 * var(--u)));
+    transform: rotate(-11.31deg);
+  }
+
+  .hand {
+    top: calc(510 * var(--u));
+    left: calc(391 * var(--u));
+    width: calc(791.1 * var(--u));
+    height: calc(689.1 * var(--u));
+  }
+
+  /* Великий палець поверх телефона */
+  .hand-front {
+    clip-path: inset(0 49.8% 0 0);
+    pointer-events: none;
+  }
+
+  .phone {
+    top: calc(321.4 * var(--u));
+    left: calc(777.9 * var(--u));
+    width: calc(351.3 * var(--u));
+    height: calc(727.4 * var(--u));
+    transform: rotate(-11.31deg);
+    cursor: pointer;
+  }
+
+  .phone-frame {
+    width: 100%;
+    height: 100%;
+  }
+
+  .phone-screen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(325 * var(--u));
+    height: calc(705.8 * var(--u));
+    object-fit: cover;
+    transform: translate(-50%, -50%);
+    mask: var(--mask) center / 100% 100% no-repeat;
+  }
+
+  .play {
+    top: calc(621 * var(--u));
+    left: calc(909 * var(--u));
+    width: calc(102 * var(--u));
+    height: calc(102 * var(--u));
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    backdrop-filter: blur(calc(6 * var(--u)));
+    cursor: pointer;
+    transition: transform 0.2s, opacity 0.2s;
+  }
+
+  .play.is-hidden:not(:focus-visible) {
+    opacity: 0;
+  }
+
+  .play:hover,
+  .play:focus-visible {
+    transform: scale(1.06);
+  }
+
+  .play-ring {
+    width: 100%;
+  }
+
+  .play-icon {
+    position: absolute;
+    top: 32.6%;
+    left: 32.6%;
+    width: 40.2%;
+  }
+
+  /* Плавний перехід у колір сторінки */
+  .fade {
+    top: calc(780 * var(--u));
+    left: 50%;
+    width: 100vw;
+    height: calc(421 * var(--u));
+    background: linear-gradient(
+      transparent 0%,
+      color-mix(in srgb, var(--color-bg) 2%, transparent) 18%,
+      color-mix(in srgb, var(--color-bg) 16%, transparent) 43%,
+      color-mix(in srgb, var(--color-bg) 50%, transparent) 69%,
+      color-mix(in srgb, var(--color-bg) 84%, transparent) 92%,
+      var(--color-bg) 100%
+    );
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  /* Рукописні написи */
+  .start,
+  .intro {
+    font-family: var(--font-accent);
+    font-weight: var(--weight-regular);
+    white-space: nowrap;
+  }
+
+  .start {
+    top: calc(654.1 * var(--u));
+    left: calc(59.8 * var(--u));
+    width: calc(468 * var(--u));
+    height: calc(333 * var(--u));
+    font-size: var(--text-accent);
+    line-height: var(--leading-heading);
+  }
+
+  .start :global(.scribble) {
+    position: absolute;
+    inset: 0;
+    color: var(--color-accent);
+    width: 100%;
+    height: 100%;
+  }
+
+  .start-label,
+  .start-date {
+    position: absolute;
+    transform: translate(-50%, -50%) rotate(-14deg);
+  }
+
+  .start-label {
+    top: calc(95.4 * var(--u));
+    left: calc(247.5 * var(--u));
+    color: var(--color-heading);
+  }
+
+  .start-date {
+    top: calc(193 * var(--u));
+    left: calc(264.5 * var(--u));
+    color: var(--color-accent);
+  }
+
+  .intro {
+    top: calc(145.5 * var(--u));
+    left: calc(1082.8 * var(--u));
+    color: var(--color-heading);
+    font-size: var(--text-price);
+    line-height: 0.5;
+    transform: translate(-50%, -50%) rotate(-14deg);
+  }
+
+  .intro span {
+    display: block;
+  }
+
+  /* Декор */
+  .star {
+    top: calc(184 * var(--u));
+    left: calc(77 * var(--u));
+    width: calc(129.4 * var(--u));
+    height: auto;
+  }
+
+  .stage :global(.arrow) {
+    color: var(--color-accent);
+    opacity: 0.92;
+    top: calc(165 * var(--u));
+    left: calc(850 * var(--u));
+    width: calc(169.6 * var(--u));
+    height: auto;
+    pointer-events: none;
+  }
+
+  .crown {
+    top: calc(506.6 * var(--u));
+    left: calc(1760.3 * var(--u));
+    width: calc(151 * var(--u));
+  }
+
+  /* Дрібні тексти */
+  .features {
+    top: calc(165 * var(--u));
+    left: calc(1393 * var(--u));
+    display: grid;
+    gap: calc(14.2 * var(--u));
+    font-size: var(--text-menu);
+    list-style: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .features li {
+    display: flex;
+    align-items: center;
+    gap: calc(7 * var(--u));
+  }
+
+  .features img {
+    width: calc(22 * var(--u));
+  }
+
+  .motto,
+  .tag {
+    font-size: var(--text-small);
+    font-weight: var(--weight-regular);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .motto {
+    top: calc(389 * var(--u));
+    right: var(--space-page);
+  }
+
+  .motto span {
+    display: block;
+  }
+
+  .motto img {
+    position: absolute;
+    top: 0;
+    right: calc(100% + 5 * var(--u));
+    width: calc(20 * var(--u));
+    max-width: none;
+  }
+
+  .tag {
+    top: calc(633 * var(--u));
+    left: calc(71 * var(--u));
+    display: grid;
+    gap: calc(3 * var(--u));
+  }
+
+  .cross {
+    position: relative;
+    height: calc(11 * var(--u));
+  }
+
+  .cross img {
+    position: absolute;
+    top: 0;
+    left: calc(1 * var(--u));
+    width: calc(9 * var(--u));
+  }
+
+  .cross img + img {
+    top: calc(1 * var(--u));
+    left: calc(2 * var(--u));
+    width: calc(8 * var(--u));
+  }
+
+  /* Опис і кнопка */
+  .info {
+    top: calc(779 * var(--u));
+    left: calc(1230 * var(--u));
+    width: calc(620 * var(--u));
+  }
+
+  .description {
+    font-weight: var(--weight-regular);
+  }
+
+  .accent {
+    color: var(--color-accent);
+  }
+
+  .info :global(.button) {
+    margin-top: calc(61 * var(--u));
+    margin-left: calc(-4 * var(--u));
+  }
+
+  @media (max-width: 767.98px) {
+    /* Фон плавно зникає вже під наступним блоком */
+    .hero {
+      overflow: visible;
+      background: none;
+    }
+
+    .background {
+      height: calc(1150 * var(--u));
+    }
+
+    .stage {
+      width: 100%;
+      height: calc(1040 * var(--u));
+    }
+
+    .features,
+    .motto,
+    .tag,
+    .start :global(.scribble),
+    .fade {
+      display: none;
+    }
+
+    .word-1 {
+      top: calc(87 * var(--u));
+      left: calc(23 * var(--u));
+    }
+
+    .word-2 {
+      top: calc(143 * var(--u));
+      left: calc(102 * var(--u));
+    }
+
+    .word-3,
+    .word-4 {
+      top: calc(198 * var(--u));
+      left: calc(21 * var(--u));
+    }
+
+    .word-4 {
+      left: calc(178.6 * var(--u));
+    }
+
+    .star {
+      top: calc(150 * var(--u));
+      left: calc(40 * var(--u));
+      width: calc(44 * var(--u));
+    }
+
+    .crown {
+      top: calc(182 * var(--u));
+      left: calc(329.5 * var(--u));
+      width: calc(45 * var(--u));
+    }
+
+    .start {
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 0;
+      font-size: calc(43.9 * var(--u));
+    }
+
+    .start-label,
+    .start-date {
+      transform: translate(-50%, -50%) rotate(-6.67deg);
+    }
+
+    .start-label {
+      top: calc(70 * var(--u));
+      left: calc(262 * var(--u));
+    }
+
+    .start-date {
+      top: calc(97 * var(--u));
+      left: calc(259.5 * var(--u));
+    }
+
+    .start::after {
+      content: '';
+      position: absolute;
+      top: calc(124.5 * var(--u));
+      left: calc(260.2 * var(--u));
+      width: calc(118 * var(--u));
+      height: calc(6 * var(--u));
+      background: var(--color-accent);
+      mask: var(--date-line) center / 100% 100% no-repeat;
+      clip-path: inset(-50% calc(100% - var(--drawn, 100%)) -50% 0);
+      transform: translate(-50%, -50%) rotate(-6.89deg);
+    }
+
+    .info {
+      top: calc(276 * var(--u));
+      left: calc(36 * var(--u));
+      width: calc(303 * var(--u));
+      text-align: center;
+    }
+
+    .description {
+      font-weight: var(--weight-medium);
+    }
+
+    .info :global(.button) {
+      margin-top: calc(27.4 * var(--u));
+      margin-left: 0;
+    }
+
+    .intro {
+      top: calc(468 * var(--u));
+      left: calc(304 * var(--u));
+      font-size: var(--text-accent-small);
+      transform: translate(-50%, -50%) rotate(-13.89deg);
+    }
+
+    .stage :global(.arrow) {
+      top: calc(481 * var(--u));
+      left: calc(171 * var(--u));
+      width: calc(86 * var(--u));
+    }
+
+    /* Рука внизу розчиняється у фоні */
+    .hand {
+      top: calc(661 * var(--u));
+      left: calc(-85 * var(--u));
+      width: calc(410 * var(--u));
+      max-width: none;
+      height: calc(357 * var(--u));
+      mask-image: linear-gradient(#000 48%, rgb(0 0 0 / 0.88) 67%, rgb(0 0 0 / 0.77) 81%, rgb(0 0 0 / 0.55) 90%, transparent);
+    }
+
+    .phone-shadow {
+      top: calc(568.2 * var(--u));
+      left: calc(132.7 * var(--u));
+      width: calc(179 * var(--u));
+      height: calc(375.7 * var(--u));
+      filter: blur(calc(23 * var(--u)));
+    }
+
+    .phone {
+      top: calc(564 * var(--u));
+      left: calc(115.2 * var(--u));
+      width: calc(182.2 * var(--u));
+      height: calc(377.2 * var(--u));
+    }
+
+    .phone-screen {
+      width: calc(168.5 * var(--u));
+      height: calc(366 * var(--u));
+    }
+
+    .play {
+      top: calc(719 * var(--u));
+      left: calc(184 * var(--u));
+      width: calc(52 * var(--u));
+      height: calc(52 * var(--u));
+      backdrop-filter: blur(calc(4 * var(--u)));
+    }
+  }
+</style>

@@ -1,0 +1,547 @@
+---
+import Button from '../Button.astro';
+import SectionHeading from '../SectionHeading.astro';
+import Lines from '../Lines.astro';
+import Paper from '../Paper.astro';
+import AnimatedIcon from '../AnimatedIcon.astro';
+import content from '../../content/pricing.json';
+import { image, svg } from '../../utils/assets';
+
+const { label, title, intro, plans, payment, images } = content;
+const url = (path: string) => `url("${path}")`;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section
+  class="pricing"
+  id="pricing"
+  style={{
+    '--border': url(svg(images.border)),
+    '--line': url(svg(images.line)),
+    '--burst': url(image(images.burst).src),
+    '--strike': url(svg(images.strike)),
+  }}
+>
+  <AnimatedIcon class="bulb" src={images.bulb as 'pricing/bulb.png'} data-reveal />
+  <SectionHeading label={label} title={title} />
+  <p class="intro" data-reveal>{intro}</p>
+
+  <ul class="plans" data-reveal-group>
+    {plans.map((plan, i) => (
+      <li class={`plan ${plan.theme}`}>
+        {plan.paper ? <Paper class="paper" src={plan.paper} /> : <span class="border"></span>}
+
+        <h3 class="name">{plan.name}</h3>
+        <span class="index" aria-hidden="true">{pad(i + 1)}</span>
+        <p class="tagline">{plan.tagline}</p>
+
+        <ul class="features">
+          {plan.features.map((feature) => (
+            <li class="feature">
+              <span class="feature-text"><Lines text={feature.text} /></span>
+              {feature.list && (
+                <ul class="sublist">
+                  {feature.list.map((item) => <li>{item}</li>)}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+
+        <s class="old-price">{plan.oldPrice}</s>
+        <p class="price">{plan.price}</p>
+        <p class="saving">{plan.saving}</p>
+        <div class="action">
+          <Button href={plan.button.href} data-booking={plan.name} wide dark={plan.theme === 'designer'}>{plan.button.text}</Button>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <div class="payment" data-reveal>
+    <h3 class="payment-title">{payment.title}</h3>
+    <p class="payment-text">{payment.text}</p>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { playInView, switchOn } from '../../utils/icon-animations';
+
+  // Лампочка вмикається, коли вперше з'являється на екрані
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const bulb = document.querySelector<HTMLElement>('.pricing .bulb')!;
+    return playInView(bulb, switchOn(bulb));
+  });
+
+  // Пензель закреслює стару ціну, за нею з'являються нова ціна й економія. Один раз, картки по черзі
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const timelines = new Map<Element, gsap.core.Timeline>();
+    document.querySelectorAll<HTMLElement>('.pricing .plan').forEach((plan) => {
+      const [oldPrice, price, saving] = ['.old-price', '.price', '.saving'].map((name) => plan.querySelector<HTMLElement>(name)!);
+      // Те, що вже на екрані (або вище після перезавантаження), не ховаємо, щоб не блимало
+      if (oldPrice.getBoundingClientRect().top < window.innerHeight) return;
+
+      gsap.set(oldPrice, { '--struck': '0%' });
+      gsap.set(price, { opacity: 0, yPercent: 25, force3D: false });
+      gsap.set(saving, { opacity: 0, force3D: false });
+      timelines.set(
+        oldPrice,
+        gsap
+          .timeline({ paused: true })
+          .fromTo(oldPrice, { '--struck': '0%' }, { '--struck': '100%', duration: 0.6, ease: 'power2.inOut' }, 0.3)
+          .to(price, { opacity: 1, yPercent: 0, duration: 0.6, ease: 'power2.out', force3D: false, clearProps: 'opacity,transform' }, 0.75)
+          .to(saving, { opacity: 1, duration: 0.6, ease: 'power2.out', clearProps: 'opacity' }, 1.05),
+      );
+    });
+
+    const observer = new IntersectionObserver(
+      (entries) =>
+        entries
+          .filter((entry) => entry.isIntersecting)
+          .forEach(({ target }, i) => {
+            observer.unobserve(target);
+            gsap.delayedCall(i * 0.25, () => timelines.get(target)!.play());
+          }),
+      { threshold: 0.6 },
+    );
+    timelines.forEach((_, oldPrice) => observer.observe(oldPrice));
+    return () => observer.disconnect();
+  });
+</script>
+
+<style>
+  .pricing {
+    position: relative;
+    height: calc(1624 * var(--u));
+  }
+
+  .pricing :global(.bulb) {
+    --icon-color: var(--color-accent);
+    position: absolute;
+    top: calc(111 * var(--u));
+    left: calc(585.5 * var(--u));
+    width: calc(109.8 * var(--u));
+    height: calc(111 * var(--u));
+    filter: drop-shadow(0 0 calc(12 * var(--u)) color-mix(in srgb, var(--color-accent) calc(var(--glow, 0) * 75%), transparent));
+    transform: translate(-50%, -50%) rotate(-27.98deg);
+  }
+
+  .intro {
+    position: absolute;
+    top: calc(232.5 * var(--u));
+    left: 0;
+    width: 100%;
+  }
+
+  .intro,
+  .payment-text {
+    color: var(--color-text);
+    font-size: var(--text-body);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-body);
+    text-align: center;
+    white-space: pre-line;
+  }
+
+  .plans,
+  .features,
+  .sublist {
+    list-style: none;
+  }
+
+  .plan {
+    --name: var(--color-heading);
+    --ink: var(--color-heading);
+    --note: var(--color-heading);
+    --stroke: var(--color-accent);
+    --number: var(--color-gray);
+    --old: var(--color-muted);
+    --star: var(--color-accent);
+    position: absolute;
+    isolation: isolate;
+    top: calc(349.5 * var(--u));
+    width: calc(570 * var(--u));
+    height: calc(897 * var(--u));
+    color: var(--ink);
+  }
+
+  .start {
+    --note: var(--color-text);
+    --stroke: var(--color-border);
+    left: calc(70 * var(--u));
+  }
+
+  .designer {
+    --name: var(--color-button-text);
+    --ink: var(--color-text-on-accent);
+    --note: var(--color-text-on-accent);
+    --stroke: var(--color-text-on-accent);
+    --number: var(--color-accent-dark);
+    --old: var(--color-accent-dark);
+    --star: var(--color-text-on-accent);
+    left: calc(679 * var(--u));
+  }
+
+  .vip {
+    --name: var(--color-accent);
+    left: calc(1280 * var(--u));
+  }
+
+  .paper {
+    position: absolute;
+    top: calc(-7 * var(--u));
+    left: calc(-6 * var(--u));
+    z-index: -1;
+    width: calc(578 * var(--u));
+    height: calc(908 * var(--u));
+  }
+
+  .border {
+    position: absolute;
+    top: calc(-1 * var(--u));
+    left: calc(-1.2 * var(--u));
+    z-index: -1;
+    width: calc(572 * var(--u));
+    height: calc(899 * var(--u));
+    background: var(--stroke);
+    mask: var(--border) center / 100% 100% no-repeat;
+  }
+
+  /* Мазок під назвою тарифу */
+  .plan::before {
+    content: '';
+    position: absolute;
+    top: calc(144.5 * var(--u));
+    left: calc(18 * var(--u));
+    width: calc(534 * var(--u));
+    height: calc(3 * var(--u));
+    background: var(--stroke);
+    mask: var(--line) center / 100% 100% no-repeat;
+  }
+
+  .name,
+  .price,
+  .old-price,
+  .payment-title {
+    font-family: var(--font-heading);
+    font-weight: var(--weight-bold);
+    line-height: normal;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .name {
+    position: absolute;
+    top: calc(32 * var(--u));
+    left: calc(32 * var(--u));
+    color: var(--name);
+    font-size: var(--text-plan);
+  }
+
+  .index {
+    position: absolute;
+    top: calc(13 * var(--u));
+    right: calc(32 * var(--u));
+    color: var(--number);
+    font-family: var(--font-accent);
+    font-size: var(--text-plan-index);
+    font-weight: var(--weight-regular);
+    line-height: calc(70 * var(--u));
+  }
+
+  .tagline {
+    position: absolute;
+    top: calc(83 * var(--u));
+    left: calc(32 * var(--u));
+    color: var(--note);
+    font-size: var(--text-body);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-body);
+    white-space: nowrap;
+  }
+
+  .features {
+    position: absolute;
+    top: calc(188 * var(--u));
+    left: calc(66 * var(--u));
+    display: grid;
+    gap: var(--space-list);
+    font-size: var(--text-plan-body);
+    font-weight: var(--weight-semibold);
+    line-height: normal;
+  }
+
+  .feature {
+    position: relative;
+  }
+
+  .feature-text {
+    display: block;
+    white-space: pre-line;
+  }
+
+  .feature::before,
+  .saving::before {
+    content: '';
+    position: absolute;
+    top: calc(8 * var(--u));
+    width: calc(20.1 * var(--u));
+    height: calc(17.8 * var(--u));
+    background: var(--star);
+    mask: var(--burst) center / 100% 100% no-repeat;
+  }
+
+  .feature::before {
+    left: calc(-31 * var(--u));
+  }
+
+  .sublist {
+    padding-left: calc(13 * var(--u));
+    color: var(--color-text);
+    font-size: var(--text-plan-note);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-body);
+  }
+
+  .sublist li::before {
+    content: '— ';
+  }
+
+  .old-price {
+    position: absolute;
+    top: calc(620 * var(--u));
+    left: calc(45 * var(--u));
+    color: var(--old);
+    font-size: var(--text-old-price);
+    text-decoration: none;
+  }
+
+  .old-price::after {
+    content: '';
+    position: absolute;
+    top: calc(19 * var(--u));
+    left: calc(-7 * var(--u));
+    width: calc(72 * var(--u));
+    height: calc(2 * var(--u));
+    background: currentColor;
+    mask: var(--strike) center / 100% 100% no-repeat;
+    clip-path: inset(-100% calc(100% - var(--struck, 100%)) -100% 0); /* скільки вже закреслено, зліва направо */
+  }
+
+  .price {
+    position: absolute;
+    top: calc(654 * var(--u));
+    left: calc(45 * var(--u));
+    color: var(--name);
+    font-size: var(--text-price);
+  }
+
+  .saving {
+    position: absolute;
+    top: calc(696 * var(--u));
+    right: calc(45 * var(--u));
+    font-size: var(--text-body);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-body);
+    white-space: nowrap;
+  }
+
+  .saving::before {
+    left: calc(-26 * var(--u));
+  }
+
+  .action {
+    position: absolute;
+    top: calc(756.6 * var(--u));
+    left: 0;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .payment {
+    position: absolute;
+    top: calc(1321.5 * var(--u));
+    left: 0;
+    width: 100%;
+    text-align: center;
+  }
+
+  .payment-title {
+    color: var(--color-heading);
+    font-size: var(--text-h3);
+  }
+
+  .payment-text {
+    margin-top: calc(12 * var(--u));
+  }
+
+  /* При наведенні картка трохи піднімається */
+  @media (hover: hover) and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    .plan {
+      transition: translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .plan:hover {
+      translate: 0 calc(-10 * var(--u));
+    }
+
+    /* Місце під піднятою карткою теж ловить мишку, інакше на нижньому краю картка тремтіла б */
+    .plan:hover::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      height: calc(12 * var(--u));
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .pricing {
+      height: calc(1996 * var(--u));
+    }
+
+    .pricing :global(.bulb) {
+      top: calc(26 * var(--u));
+      left: calc(49 * var(--u));
+      width: calc(47.2 * var(--u));
+      height: calc(47.8 * var(--u));
+    }
+
+    .intro {
+      top: calc(105 * var(--u));
+    }
+
+    .plan {
+      left: calc(23 * var(--u));
+      width: calc(329 * var(--u));
+      height: calc(517 * var(--u));
+    }
+
+    .start {
+      top: calc(177 * var(--u));
+    }
+
+    .designer {
+      top: calc(718 * var(--u));
+    }
+
+    .vip {
+      top: calc(1250 * var(--u));
+    }
+
+    .paper {
+      top: calc(-1 * var(--u));
+      left: calc(-2.5 * var(--u));
+      width: calc(343 * var(--u));
+      height: calc(520 * var(--u));
+    }
+
+    .border {
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .plan::before {
+      top: calc(82 * var(--u));
+      left: calc(10.5 * var(--u));
+      width: calc(308 * var(--u));
+      height: calc(2 * var(--u));
+    }
+
+    .name {
+      top: calc(17 * var(--u));
+      left: calc(18 * var(--u));
+    }
+
+    .index {
+      top: calc(-8 * var(--u));
+      right: calc(20 * var(--u));
+      font-size: calc(26 * var(--u));
+    }
+
+    .tagline {
+      top: calc(51 * var(--u));
+      left: calc(18 * var(--u));
+      font-size: var(--text-small);
+    }
+
+    .features {
+      top: calc(106 * var(--u));
+      left: calc(38 * var(--u));
+    }
+
+    .feature::before,
+    .saving::before {
+      top: calc(4 * var(--u));
+      width: calc(12.5 * var(--u));
+      height: calc(11 * var(--u));
+    }
+
+    .feature::before {
+      left: calc(-19 * var(--u));
+    }
+
+    .sublist {
+      padding-left: calc(9 * var(--u));
+      margin-top: calc(4 * var(--u));
+    }
+
+    .old-price {
+      top: calc(354 * var(--u));
+      left: calc(26 * var(--u));
+      font-size: calc(21 * var(--u));
+    }
+
+    .old-price::after {
+      top: calc(12 * var(--u));
+      left: calc(-3 * var(--u));
+      width: calc(42 * var(--u));
+      height: calc(1.5 * var(--u));
+    }
+
+    .price {
+      top: calc(373 * var(--u));
+      left: calc(26 * var(--u));
+    }
+
+    .saving {
+      top: calc(399 * var(--u));
+      right: calc(22.5 * var(--u));
+      font-size: var(--text-small);
+    }
+
+    .saving::before {
+      left: calc(-16 * var(--u));
+    }
+
+    .action {
+      top: calc(434 * var(--u));
+    }
+
+    .action :global(.button) {
+      width: calc(282 * var(--u));
+    }
+
+    .payment {
+      top: calc(1822 * var(--u));
+    }
+
+    .payment-title {
+      width: fit-content;
+      margin-inline: auto;
+      background: var(--grain), var(--gradient-h2);
+      background-clip: text;
+      color: transparent;
+      letter-spacing: var(--tracking-heading);
+    }
+
+    .payment-text {
+      margin-top: calc(9 * var(--u));
+    }
+  }
+</style>

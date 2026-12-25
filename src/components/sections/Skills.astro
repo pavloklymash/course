@@ -1,0 +1,482 @@
+---
+import SectionHeading from '../SectionHeading.astro';
+import Lines from '../Lines.astro';
+import Paper from '../Paper.astro';
+import ArrowButtons from '../ArrowButtons.astro';
+import AnimatedIcon from '../AnimatedIcon.astro';
+import content from '../../content/skills.json';
+import { svg } from '../../utils/assets';
+
+const url = (path: string) => `url("${path}")`;
+const line = url(svg('common/brush-line.svg'));
+const borders: Record<string, string> = {
+  wide: url(svg('common/card-border-wide.svg')),
+  small: url(svg('common/card-border-small.svg')),
+};
+---
+
+<section class="skills" id="skills">
+  <SectionHeading label={content.label} title={content.title} />
+
+  <ul class="grid" data-reveal-group="carousel">
+    {
+      content.items.map((item, i) => (
+        <li
+          class:list={['card', item.size, item.theme]}
+          style={{
+            '--line': line,
+            '--border': borders[item.size],
+            '--border-mobile': borders.small,
+          }}
+        >
+          {item.background ? (
+            <>
+              <Paper class="paper" src={item.background} mobile={item.backgroundMobile} />
+              <Paper class="paper paper-hover" src={item.hoverBackground} mobile={item.hoverBackgroundMobile} />
+            </>
+          ) : (
+            <span class="border" />
+          )}
+          <span class="number" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <div class="body">
+            <h3 class="title">{item.title}</h3>
+            <span class="line" />
+            <p class="text"><Lines text={item.text} /></p>
+          </div>
+          <AnimatedIcon class="icon" src={item.icon as 'skills/icon-design.png'} />
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="buttons" data-reveal>
+    <ArrowButtons prev={content.prev} next={content.next} />
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { animateIcon } from '../../utils/icon-animations';
+
+  // Кольори картки міняє CSS, а тут іконка оживає, поки на картку наведено мишку
+  gsap.matchMedia().add('(hover: hover) and (min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal };
+
+    document.querySelectorAll<HTMLElement>('.skills .card').forEach((card) => {
+      const icon = animateIcon(card.querySelector<HTMLElement>('.icon')!);
+      card.addEventListener('pointerenter', icon.start, options);
+      card.addEventListener('pointerleave', icon.stop, options);
+    });
+
+    return () => listeners.abort();
+  });
+
+  // На телефоні картки гортаються пальцем або кнопками по колу. Сусідні трохи менші, іконка активної оживає.
+  // Місце картки рахуємо самі: якщо гортає браузер, він інколи центрує ще зменшену картку, і вона стає збоку
+  gsap.matchMedia().add('(max-width: 767.98px)', () => {
+    const SMALLER = 0.16;
+    const list = document.querySelector<HTMLElement>('.skills .grid')!;
+    const cards = [...list.querySelectorAll<HTMLElement>('.card')];
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal };
+    const icons = reduced ? [] : cards.map((card) => animateIcon(card.querySelector<HTMLElement>('.icon')!, 1.2));
+
+    // Номер картки в центрі: може бути дробовим, від'ємним і як завгодно великим
+    const state = { position: 0 };
+    let target = 0;
+    let active = -1;
+    let visible = false;
+
+    const wrap = gsap.utils.wrap(-cards.length / 2, cards.length / 2);
+    const draw = () => {
+      cards.forEach((card, i) => {
+        const place = wrap(i - state.position); // на скільки карток стоїть від центру
+        const distance = gsap.utils.clamp(-1, 1, place);
+        card.style.setProperty('--shift', String(place - i));
+        card.style.scale = String(1 - Math.abs(distance) * SMALLER);
+        // зменшуємо до краю, що ближчий до центру, тоді відступ між картками не змінюється
+        card.style.transformOrigin = `${distance > 0 ? 0 : 100}% 50%`;
+      });
+
+      const next = gsap.utils.wrap(0, cards.length, Math.round(state.position));
+      if (next === active) return;
+      icons[active]?.stop();
+      active = next;
+      if (visible) icons[active]?.start();
+    };
+
+    const goTo = (next: number, duration: number, ease: string) => {
+      target = next;
+      gsap.to(state, { position: target, duration: reduced ? 0 : duration, ease, overwrite: true, onUpdate: draw });
+    };
+
+    document.querySelectorAll<HTMLButtonElement>('.skills .buttons button').forEach((button) => {
+      button.addEventListener('click', () => goTo(target + Number(button.dataset.step), 0.7, 'power2.inOut'), options);
+    });
+
+    // Свайп пальцем або мишкою
+    let pointer: number | null = null;
+    let from = 0;
+    let lastX = 0;
+    let lastTime = 0;
+    let speed = 0; // карток за мілісекунду
+
+    list.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (pointer !== null || event.button !== 0) return;
+        pointer = event.pointerId;
+        list.setPointerCapture(pointer);
+        gsap.killTweensOf(state);
+        from = state.position;
+        lastX = event.clientX;
+        lastTime = event.timeStamp;
+        speed = 0;
+      },
+      options,
+    );
+
+    list.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerId !== pointer) return;
+        const step = cards[1].offsetLeft - cards[0].offsetLeft;
+        const shift = (lastX - event.clientX) / step;
+        speed = speed * 0.6 + (shift / Math.max(event.timeStamp - lastTime, 1)) * 0.4;
+        lastX = event.clientX;
+        lastTime = event.timeStamp;
+        state.position += shift;
+        draw();
+      },
+      options,
+    );
+
+    const release = (event: PointerEvent) => {
+      if (event.pointerId !== pointer) return;
+      pointer = null;
+      if (event.type === 'pointercancel') return goTo(Math.round(state.position), 0.5, 'power3.out'); // палець гортає сторінку
+      if (event.timeStamp - lastTime > 100) speed = 0; // палець зупинився перед відпусканням
+      // Короткого швидкого свайпу або помітного зсуву вистачає, щоб перейти до сусідньої картки
+      const moved = state.position - from;
+      const nudge = Math.abs(moved) > 0.12 && speed * moved >= 0 ? Math.sign(moved) * 0.35 : 0;
+      goTo(Math.round(state.position + gsap.utils.clamp(-0.5, 0.5, speed * 250) + nudge), 0.6, 'power3.out');
+    };
+    list.addEventListener('pointerup', release, options);
+    list.addEventListener('pointercancel', release, options);
+    list.addEventListener('dragstart', (event) => event.preventDefault(), options);
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) icons[active]?.start();
+      else icons[active]?.stop();
+    });
+    observer.observe(list);
+    draw();
+
+    return () => {
+      listeners.abort();
+      observer.disconnect();
+      gsap.killTweensOf(state);
+      icons.forEach((icon) => icon.stop());
+      cards.forEach((card) => {
+        card.style.removeProperty('--shift');
+        card.style.scale = '';
+        card.style.transformOrigin = '';
+      });
+    };
+  });
+</script>
+
+<style>
+  .skills {
+    position: relative;
+    z-index: 1; /* над фоном наступної секції, що заходить угору */
+    padding: calc(18 * var(--u)) var(--space-page) calc(150 * var(--u));
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 604fr 502fr 604fr;
+    grid-auto-rows: minmax(calc(407 * var(--u)), auto);
+    gap: calc(35 * var(--u));
+    margin-top: var(--space-heading);
+    list-style: none;
+  }
+
+  .card {
+    --title-color: var(--color-heading);
+    --text-color: var(--color-text);
+    --line-color: var(--color-accent);
+    --line-opacity: 0.92;
+    --icon-color: var(--color-accent);
+    --border-color: var(--color-gray);
+    --number-color: var(--color-gray);
+    --number-opacity: 0.92;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+  }
+
+  /* При наведенні сіра рамка стає жовтою, а жовта — сірою */
+  .accent {
+    --border-color: var(--color-accent);
+  }
+
+  @media (hover: hover) {
+    .dark:hover {
+      --border-color: var(--color-accent);
+    }
+
+    .accent:hover {
+      --border-color: var(--color-gray);
+    }
+  }
+
+  /* Білий і жовтий папір при наведенні міняються виглядом */
+  .white,
+  .yellow:hover {
+    --title-color: var(--color-text-on-light);
+    --text-color: var(--color-gray);
+    --line-color: var(--color-gray);
+    --line-opacity: 0.75;
+    --icon-color: var(--color-text-on-light);
+    --number-color: var(--color-gray);
+    --number-opacity: 0.8;
+  }
+
+  .yellow,
+  .white:hover {
+    --title-color: var(--color-bg);
+    --text-color: var(--color-text-on-accent);
+    --line-color: var(--color-text-on-accent);
+    --line-opacity: 0.92;
+    --icon-color: var(--color-bg);
+    --number-color: var(--color-text-on-accent);
+    --number-opacity: 0.63;
+  }
+
+  /* Фон картки */
+  .border,
+  .paper {
+    position: absolute;
+    z-index: -1;
+  }
+
+  .border {
+    inset: calc(-1 * var(--u));
+    background: var(--border-color);
+    mask: var(--border) center / 100% 100% no-repeat;
+    opacity: 0.92;
+    transition: background-color 0.35s;
+  }
+
+  .paper {
+    top: calc(-4 * var(--u));
+    left: calc(-4 * var(--u));
+    width: calc(100% + 8 * var(--u));
+    height: calc(100% + 8 * var(--u));
+    max-width: none;
+  }
+
+  .paper-hover {
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+
+  .card:hover .paper-hover {
+    opacity: 1;
+  }
+
+  /* Вміст картки */
+  .number {
+    position: absolute;
+    top: calc(13 * var(--u));
+    right: calc(30 * var(--u));
+    color: var(--number-color);
+    font-family: var(--font-accent);
+    font-size: var(--text-h3-small);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-heading);
+    opacity: var(--number-opacity);
+    transition: color 0.35s, opacity 0.35s;
+  }
+
+  .title {
+    color: var(--title-color);
+    font-family: var(--font-heading);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-heading);
+    text-transform: uppercase;
+    transition: color 0.35s;
+  }
+
+  .line {
+    display: block;
+    height: calc(3 * var(--u));
+    margin-block: calc(0.36 * var(--space-card-title)) calc(0.565 * var(--space-card-title));
+    background: var(--line-color);
+    mask: var(--line) center / 100% 100% no-repeat;
+    opacity: var(--line-opacity);
+    transition: background-color 0.35s, opacity 0.35s;
+  }
+
+  .text {
+    color: var(--text-color);
+    font-weight: var(--weight-regular);
+    transition: color 0.35s;
+  }
+
+  .card :global(.icon) {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  /* Широка картка: текст зліва, іконка справа */
+  .buttons {
+    display: none;
+  }
+
+  .wide {
+    grid-column: span 2;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(40 * var(--u));
+    padding: calc(40 * var(--u)) calc(162 * var(--u)) calc(40 * var(--u)) calc(60 * var(--u));
+  }
+
+  .wide .body {
+    width: calc(586 * var(--u));
+  }
+
+  .wide:first-child .body {
+    width: calc(534 * var(--u));
+  }
+
+  .wide .title {
+    font-size: var(--text-h3);
+  }
+
+  .wide :global(.icon) {
+    width: calc(220 * var(--u));
+    height: calc(220 * var(--u));
+  }
+
+  /* Вузька картка: іконка під текстом */
+  .small {
+    flex-direction: column;
+    padding: calc(40 * var(--u)) calc(35 * var(--u)) calc(30 * var(--u)) calc(41 * var(--u));
+  }
+
+  .small .title {
+    font-size: var(--text-h3-small);
+  }
+
+  .small .line {
+    margin-left: calc(-5 * var(--u));
+  }
+
+  .small .text {
+    max-width: calc(462 * var(--u));
+  }
+
+  .small :global(.icon) {
+    width: calc(153 * var(--u));
+    height: calc(137 * var(--u));
+    margin-top: calc(20 * var(--u));
+  }
+
+  @media (max-width: 767.98px) {
+    .skills {
+      padding: calc(9 * var(--u)) 0 calc(90 * var(--u));
+    }
+
+    /* Стрічка карток. Без JS її гортає браузер, з JS — скрипт вище */
+    .grid {
+      display: flex;
+      gap: calc(16 * var(--u));
+      margin-top: calc(28 * var(--u));
+      padding: calc(4 * var(--u)) calc(23 * var(--u));
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .grid::-webkit-scrollbar {
+      display: none;
+    }
+
+    :global(.js) .grid {
+      overflow: hidden;
+      scroll-snap-type: none;
+      touch-action: pan-y; /* вертикальний свайп і далі прокручує сторінку */
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .card,
+    .wide,
+    .small {
+      flex: none;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 0;
+      width: calc(329 * var(--u));
+      height: calc(330 * var(--u));
+      padding: calc(20 * var(--u)) calc(30 * var(--u)) 0 calc(32 * var(--u));
+      scroll-snap-align: center;
+      translate: calc(var(--shift, 0) * 345 * var(--u)); /* ширина картки разом із відступом */
+    }
+
+    .border {
+      mask-image: var(--border-mobile);
+    }
+
+    .number {
+      top: calc(18 * var(--u));
+      right: calc(32 * var(--u));
+    }
+
+    .card :global(.icon) {
+      order: -1;
+      width: calc(107 * var(--u));
+      height: calc(107 * var(--u));
+      margin: 0;
+    }
+
+    .small :global(.icon) {
+      height: calc(96 * var(--u));
+      margin-block: calc(5 * var(--u)) calc(6 * var(--u));
+    }
+
+    .wide .body,
+    .wide:first-child .body,
+    .small .body {
+      width: calc(268 * var(--u));
+      margin-top: calc(24 * var(--u));
+    }
+
+    .title {
+      white-space: nowrap;
+    }
+
+    .text {
+      font-weight: var(--weight-medium);
+    }
+
+    .small .line {
+      margin-left: 0;
+    }
+
+    :global(.js) .buttons {
+      display: block;
+      margin-top: calc(27 * var(--u));
+    }
+  }
+</style>

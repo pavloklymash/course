@@ -1,0 +1,58 @@
+{
+  "label": "level up",
+  "title": "Чему ты научишься",
+  "items": [
+    {
+      "title": "Сильное портфолио",
+      "text": "Создашь 2 полноценных проекта {br}и научишься профессионально презентовать свои работы.",
+      "icon": "skills/icon-portfolio.png",
+      "size": "wide",
+      "theme": "dark"
+    },
+    {
+      "title": "Современный дизайн",
+      "text": "Научишься создавать визуально сильные сайты, которые решают реальные задачи бизнеса.",
+      "icon": "skills/icon-design.png",
+      "size": "small",
+      "theme": "white",
+      "background": "skills/paper-white.webp",
+      "hoverBackground": "skills/paper-yellow.webp",
+      "backgroundMobile": "skills/mobile-white.webp",
+      "hoverBackgroundMobile": "skills/mobile-yellow.webp"
+    },
+    {
+      "title": "Разработка с AI",
+      "text": "Освоишь современные AI-инструменты и научишься превращать дизайн в работающие сайты.",
+      "icon": "skills/icon-code.png",
+      "size": "small",
+      "theme": "yellow",
+      "background": "skills/paper-yellow.webp",
+      "hoverBackground": "skills/paper-white.webp",
+      "backgroundMobile": "skills/mobile-yellow.webp",
+      "hoverBackgroundMobile": "skills/mobile-white.webp"
+    },
+    {
+      "title": "Поиск клиентов",
+      "text": "Освоишь эффективные способы поиска клиентов как на локальном, так и на международном рынке.",
+      "icon": "skills/icon-clients.png",
+      "size": "wide",
+      "theme": "dark"
+    },
+    {
+      "title": "Продажи и переговоры",
+      "text": "Научишься продавать свои услуги, аргументировать стоимость и вести проекты от первого контакта до сдачи.",
+      "icon": "skills/icon-sales.png",
+      "size": "small",
+      "theme": "dark"
+    },
+    {
+      "title": "Профессиональный рост",
+      "text": "Выстроишь личную стратегию продвижения, повышения стоимости своих услуг и роста дохода.",
+      "icon": "skills/icon-growth.png",
+      "size": "wide",
+      "theme": "accent"
+    }
+  ],
+  "prev": "Предыдущая карточка",
+  "next": "Следующая карточка"
+}

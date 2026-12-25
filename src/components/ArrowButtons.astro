@@ -1,0 +1,69 @@
+---
+// Жовті кнопки «назад / вперед» для слайдерів. Натискання ловить секція: button.dataset.step — -1 або 1
+import { image, svg } from '../utils/assets';
+
+interface Props {
+  prev: string;
+  next: string;
+}
+
+const { prev, next } = Astro.props;
+const style = {
+  '--shape': `url("${svg('common/arrow-button-shape.svg')}")`,
+  '--arrow': `url("${image('common/arrow-left.png').src}")`,
+};
+---
+
+<div class="arrows" style={style}>
+  <button class="arrow" type="button" aria-label={prev} data-step="-1"></button>
+  <button class="arrow next" type="button" aria-label={next} data-step="1"></button>
+</div>
+
+<style>
+  .arrows {
+    display: flex;
+    justify-content: center;
+    gap: calc(15 * var(--u));
+  }
+
+  .arrow {
+    position: relative;
+    width: calc(71 * var(--u));
+    height: calc(69 * var(--u));
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .arrow::before,
+  .arrow::after {
+    content: '';
+    position: absolute;
+  }
+
+  .arrow::before {
+    inset: 0;
+    background: var(--color-accent);
+    mask: var(--shape) center / 100% 100% no-repeat;
+    transition: background-color 0.2s;
+  }
+
+  .arrow:hover::before,
+  .arrow:focus-visible::before {
+    background: var(--color-accent-hover);
+  }
+
+  .arrow::after {
+    top: 50%;
+    left: 50%;
+    width: calc(34 * var(--u));
+    height: calc(13.2 * var(--u));
+    background: var(--color-bg);
+    mask: var(--arrow) center / 100% 100% no-repeat;
+    transform: translate(-50%, -50%);
+  }
+
+  .next::after {
+    transform: translate(-50%, -50%) rotate(180deg);
+  }
+</style>

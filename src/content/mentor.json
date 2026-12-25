@@ -1,0 +1,47 @@
+{
+  "label": "your mentor",
+  "title": "Твой наставник",
+  "name": "Pavlo Klymash",
+  "photo": { "src": "mentor/photo.webp", "alt": "Pavlo Klymash, веб-дизайнер и наставник Klymash Study" },
+  "tags": [
+    { "text": "design / " },
+    { "text": "development", "bright": true },
+    { "text": " /\ncreative direction / digital\n" },
+    { "text": "experience", "bright": true },
+    { "text": " / visual " },
+    { "text": "identity", "bright": true },
+    { "text": "\n/ user interface /" }
+  ],
+  "about": [
+    [
+      { "text": "Я практикующий веб-дизайнер", "bold": true },
+      { "text": "\nс международным опытом работы\nи руководитель собственной команды\nпо разработке digital-продуктов." }
+    ],
+    [
+      { "text": "Я начинал с заказов за $100, а сегодня\nреализую " },
+      { "text": "проекты стоимостью более\n€10 000", "bold": true },
+      { "text": " и сотрудничаю с клиентами по\nвсему миру." }
+    ],
+    [
+      { "text": "На наставничестве я поделюсь своим\nопытом, рабочими инструментами и\nпрофессиональными подходами,\nкоторые " },
+      { "text": "ежедневно применяю в\nреальных коммерческих проектах.", "bold": true }
+    ]
+  ],
+  "stats": [
+    { "value": "10 500 €", "text": "мой самый дорогой проект\nкорпоративного сайта" },
+    { "value": "300K+", "text": "просмотров моих\nпроектов на Behance" },
+    { "value": "5+ лет", "text": "опыта в веб-дизайне\nи разработке сайтов" },
+    { "value": "Клиенты", "text": "из Европы, США, ОАЭ\nи других стран мира" }
+  ],
+  "images": {
+    "note": "mentor/note.webp",
+    "noteMobile": "mentor/mobile-note.webp",
+    "strip": "mentor/strip.webp",
+    "stripMobile": "mentor/mobile-strip.webp",
+    "tape": "mentor/tape.webp",
+    "megaphone": "mentor/megaphone.png",
+    "burst": "mentor/burst.png",
+    "lineSide": "mentor/line-side.png",
+    "lineName": "levels/line-long.png"
+  }
+}

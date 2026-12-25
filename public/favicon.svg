@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <style>
+    /* Світла тема: біла зірка на чорному. Темна: лише біла зірка */
+    .star { transform: scale(0.92); transform-origin: center; }
+    @media (prefers-color-scheme: dark) {
+      .tile { display: none; }
+      .star { transform: none; }
+    }
+  </style>
+  <rect class="tile" width="1000" height="1000" rx="220" fill="#0e0e0e"/>
+  <path class="star" fill="#fff" d="M500 50C555.908 330.719 667.652 443.552 950 500C667.585 556.448 555.841 669.281 500 950C444.092 669.281 332.348 556.38 50 500C332.411 443.552 444.16 330.719 500 50Z"/>
+</svg>

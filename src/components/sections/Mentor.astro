@@ -1,0 +1,386 @@
+---
+import { Image } from 'astro:assets';
+import SectionHeading from '../SectionHeading.astro';
+import DarkTexture from '../DarkTexture.astro';
+import Paper from '../Paper.astro';
+import AnimatedIcon from '../AnimatedIcon.astro';
+import content from '../../content/mentor.json';
+import { image } from '../../utils/assets';
+
+const { label, title, name, photo, tags, about, stats, images } = content;
+const mask = (path: string) => `url("${image(path).src}")`;
+---
+
+<section
+  class="mentor"
+  id="about"
+  style={{
+    '--burst': mask(images.burst),
+    '--line-side': mask(images.lineSide),
+    '--line-name': mask(images.lineName),
+  }}
+>
+  <DarkTexture offset={1464} mobileOffset={916} last />
+  <SectionHeading label={label} title={title} />
+  <p class="name" data-reveal>{name}</p>
+
+  <p class="tags" data-reveal>{tags.map((part) => part.bright ? <span class="bright">{part.text}</span> : part.text)}</p>
+  <AnimatedIcon class="megaphone" src={images.megaphone as 'mentor/megaphone.png'} data-reveal />
+  <Image class="photo" src={image(photo.src)} alt={photo.alt} />
+
+  <div class="note" data-reveal>
+    <Paper class="paper" src={images.note} mobile={images.noteMobile} />
+    <div class="about">
+      {about.map((paragraph) => <p>{paragraph.map((part) => part.bold ? <strong>{part.text}</strong> : part.text)}</p>)}
+    </div>
+    <Paper class="tape tape-top" src={images.tape} />
+    <Paper class="tape tape-bottom" src={images.tape} />
+  </div>
+
+  <div class="strip">
+    <Paper class="paper" src={images.strip} mobile={images.stripMobile} />
+    <ul class="stats">
+      {stats.map((stat) => (
+        <li class="stat">
+          <p class="value">{stat.value}</p>
+          <p class="caption">{stat.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { animateIcon } from '../../utils/icon-animations';
+  import { animateStats } from '../../utils/stats';
+
+  animateStats([...document.querySelectorAll<HTMLElement>('.mentor .value')]);
+
+  // Фото внизу обрізане, край ховає жовта стрічка. Тому спершу стає на місце стрічка, а фото піднімається з-за неї
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const photo = document.querySelector<HTMLElement>('.mentor .photo')!;
+    const strip = document.querySelector<HTMLElement>('.mentor .strip')!;
+    // Те, що вже на екрані (або вище після перезавантаження), не ховаємо, щоб не блимало
+    if (photo.getBoundingClientRect().top < window.innerHeight) return;
+
+    const unit = window.innerWidth / (window.innerWidth < 768 ? 375 : 1920);
+    gsap.set(strip, { opacity: 0, y: 30 * unit, force3D: false });
+    gsap.set(photo, { opacity: 0, y: 60 * unit, force3D: false });
+    const shown = { opacity: 1, y: 0, ease: 'power2.out', force3D: false, clearProps: 'opacity,transform' };
+    const timeline = gsap
+      .timeline({ paused: true })
+      .to(strip, { ...shown, duration: 0.4 })
+      .to(photo, { ...shown, duration: 0.8 });
+    ScrollTrigger.create({ trigger: photo, start: 'top 90%', once: true, onEnter: () => timeline.play() });
+  });
+
+  // Гучномовець «говорить», поки його видно на екрані, з паузою 3,5 с
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const element = document.querySelector<HTMLElement>('.mentor .megaphone')!;
+    const icon = animateIcon(element, 3.5);
+    const observer = new IntersectionObserver(([entry]) => (entry.isIntersecting ? icon.start() : icon.stop()));
+    observer.observe(element);
+    return () => observer.disconnect();
+  });
+</script>
+
+<style>
+  .mentor {
+    position: relative;
+    height: calc(1385 * var(--u));
+  }
+
+  .name {
+    position: absolute;
+    top: calc(219.5 * var(--u));
+    left: 50%;
+    font-size: var(--text-name);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-name);
+    text-transform: uppercase;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .name::after {
+    content: '';
+    position: absolute;
+    top: calc(43.3 * var(--u));
+    left: 50%;
+    width: calc(281 * var(--u));
+    height: calc(12.7 * var(--u));
+    background: var(--color-accent);
+    mask: var(--line-name) center / 100% 100% no-repeat;
+    opacity: 0.92;
+    transform: translateX(-50%) rotate(-2.14deg);
+  }
+
+  /* Напис ліворуч */
+  .tags {
+    position: absolute;
+    top: calc(121.5 * var(--u));
+    left: calc(94 * var(--u));
+    color: color-mix(in srgb, var(--color-heading) 20%, transparent);
+    font-size: var(--text-tags);
+    font-weight: var(--weight-regular);
+    text-transform: uppercase;
+    white-space: pre;
+  }
+
+  .bright {
+    color: color-mix(in srgb, var(--color-heading) 40%, transparent);
+  }
+
+  .tags::before {
+    content: '';
+    position: absolute;
+    top: calc(51 * var(--u));
+    left: calc(-21.2 * var(--u));
+    width: calc(124 * var(--u));
+    height: calc(9.75 * var(--u));
+    background: var(--color-accent);
+    mask: var(--line-side) center / 100% 100% no-repeat;
+    opacity: 0.92;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+
+  .mentor :global(.megaphone) {
+    --icon-color: var(--color-accent);
+    position: absolute;
+    top: calc(347.7 * var(--u));
+    left: calc(285.9 * var(--u));
+    width: calc(171.2 * var(--u));
+    height: calc(140.8 * var(--u));
+    opacity: 0.92;
+    transform: translate(-50%, -50%) rotate(-15deg);
+  }
+
+  .photo {
+    position: absolute;
+    top: calc(77.5 * var(--u));
+    left: calc(128 * var(--u));
+    width: calc(784 * var(--u));
+    height: calc(881 * var(--u));
+    max-width: none;
+    filter: brightness(0.96);
+    pointer-events: none;
+  }
+
+  /* Записка */
+  .note {
+    position: absolute;
+    top: calc(216.8 * var(--u));
+    left: calc(1140.3 * var(--u));
+    width: calc(641 * var(--u));
+    height: calc(646.5 * var(--u));
+  }
+
+  .paper {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .about {
+    position: absolute;
+    top: calc(319.4 * var(--u));
+    left: calc(327.9 * var(--u));
+    display: grid;
+    gap: calc(34 * var(--u));
+    width: calc(481 * var(--u));
+    color: var(--color-gray);
+    font-size: var(--text-body);
+    line-height: var(--leading-note);
+    white-space: pre;
+    transform: translate(-50%, -50%) rotate(-2.96deg);
+  }
+
+  .about strong {
+    color: var(--color-bg);
+    font-weight: var(--weight-extrabold);
+  }
+
+  .tape {
+    position: absolute;
+    width: calc(184 * var(--u));
+    height: calc(66 * var(--u));
+    max-width: none;
+  }
+
+  .tape-top {
+    top: calc(45.7 * var(--u));
+    left: calc(579.7 * var(--u));
+    transform: translate(-50%, -50%) rotate(-130.5deg);
+  }
+
+  .tape-bottom {
+    top: calc(597.2 * var(--u));
+    left: calc(62.2 * var(--u));
+    transform: translate(-50%, -50%) rotate(55deg);
+  }
+
+  /* Жовта стрічка з цифрами */
+  .strip {
+    position: absolute;
+    top: calc(952.5 * var(--u));
+    left: calc(66 * var(--u));
+    width: calc(1788 * var(--u));
+    height: calc(282 * var(--u));
+  }
+
+  .stats {
+    position: absolute;
+    top: calc(59 * var(--u));
+    left: calc(104 * var(--u));
+    display: grid;
+    grid-template-columns: calc(453 * var(--u)) calc(401 * var(--u)) calc(384 * var(--u)) auto;
+    list-style: none;
+  }
+
+  .stat {
+    position: relative;
+    padding-left: calc(52 * var(--u));
+  }
+
+  .stat::before {
+    content: '';
+    position: absolute;
+    top: calc(34 * var(--u));
+    left: 0;
+    width: calc(37 * var(--u));
+    height: calc(33 * var(--u));
+    background: var(--color-text-on-accent);
+    mask: var(--burst) center / 100% 100% no-repeat;
+  }
+
+  .value {
+    color: var(--color-button-text);
+    font-family: var(--font-heading);
+    font-size: var(--text-number);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-h1);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .caption {
+    margin-top: calc(6 * var(--u));
+    color: var(--color-text-on-accent);
+    font-size: var(--text-caption);
+    white-space: pre;
+  }
+
+  @media (max-width: 767.98px) {
+    .mentor {
+      height: calc(1534 * var(--u));
+    }
+
+    .tags,
+    .stat::before {
+      display: none;
+    }
+
+    .name {
+      top: calc(105 * var(--u));
+    }
+
+    .name::after {
+      top: calc(22 * var(--u));
+      width: calc(129 * var(--u));
+      height: calc(6 * var(--u));
+    }
+
+    .photo {
+      top: calc(151 * var(--u));
+      left: calc(36 * var(--u));
+      width: calc(302 * var(--u));
+      height: calc(339 * var(--u));
+    }
+
+    .mentor :global(.megaphone) {
+      top: calc(249 * var(--u));
+      left: calc(83 * var(--u));
+      width: calc(65 * var(--u));
+      height: calc(53.4 * var(--u));
+    }
+
+    /* Стрічка з цифрами: у стовпчик */
+    .strip {
+      top: calc(479 * var(--u));
+      left: calc(20 * var(--u));
+      width: calc(335 * var(--u));
+      height: calc(544 * var(--u));
+    }
+
+    .stats {
+      top: calc(28.5 * var(--u));
+      left: 0;
+      grid-template-columns: 100%;
+      grid-auto-rows: calc(126 * var(--u));
+      width: 100%;
+      text-align: center;
+    }
+
+    .stat {
+      padding: 0;
+    }
+
+    .value {
+      position: relative;
+      width: fit-content;
+      margin-inline: auto;
+    }
+
+    .value::before {
+      content: '';
+      position: absolute;
+      top: calc(20 * var(--u));
+      right: calc(100% + 9 * var(--u));
+      width: calc(25 * var(--u));
+      height: calc(22 * var(--u));
+      background: var(--color-text-on-accent);
+      mask: var(--burst) center / 100% 100% no-repeat;
+    }
+
+    .caption {
+      margin-top: 0;
+    }
+
+    /* Записка */
+    .note {
+      top: calc(1051.5 * var(--u));
+      left: calc(4.5 * var(--u));
+      width: calc(365.3 * var(--u));
+      height: calc(401.3 * var(--u));
+    }
+
+    .about {
+      top: calc(196 * var(--u));
+      left: calc(188.5 * var(--u));
+      gap: calc(20 * var(--u));
+      width: calc(304 * var(--u));
+      line-height: 1.4;
+      white-space: normal;
+    }
+
+    .tape {
+      width: calc(105 * var(--u));
+      height: calc(35 * var(--u));
+    }
+
+    .tape-top {
+      top: calc(23.5 * var(--u));
+      left: calc(328.5 * var(--u));
+    }
+
+    .tape-bottom {
+      top: calc(380.5 * var(--u));
+      left: calc(32.5 * var(--u));
+    }
+  }
+</style>

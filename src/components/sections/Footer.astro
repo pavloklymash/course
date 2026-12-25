@@ -1,0 +1,143 @@
+---
+import Contacts from '../Contacts.astro';
+import content from '../../content/footer.json';
+import header from '../../content/header.json';
+import { svg } from '../../utils/assets';
+
+const { navLabel, copyright, documents, images } = content;
+const { logo, nav } = header;
+---
+
+<footer class="footer" style={{ '--line': `url("${svg(images.line)}")` }}>
+  <div class="menu" data-reveal>
+    <a class="logo" href={logo.href}>
+      <img class="logo-image" src={svg(logo.image)} alt={logo.alt} width="114" height="42" loading="lazy" />
+    </a>
+    <nav class="nav" aria-label={navLabel}>
+      {nav.map((item) => <a class="link" href={item.href}>{item.text}</a>)}
+    </nav>
+    <Contacts />
+  </div>
+
+  <div class="legal" data-reveal>
+    <p>{copyright}</p>
+    <ul class="documents">
+      {/* поки документа немає (порожній href), показуємо просто текст, а не биту лінку */}
+      {documents.map((item) => <li>{item.href ? <a class="link" href={item.href}>{item.text}</a> : item.text}</li>)}
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    height: calc(299 * var(--u));
+    padding: calc(64 * var(--u)) var(--space-page) 0;
+    font-size: var(--text-menu);
+    line-height: var(--leading-menu);
+    white-space: nowrap;
+  }
+
+  .footer::before {
+    content: '';
+    position: absolute;
+    top: calc(-1 * var(--u));
+    left: var(--space-page);
+    width: calc(1780 * var(--u));
+    height: calc(2 * var(--u));
+    background: var(--color-accent);
+    mask: var(--line) center / 100% 100% no-repeat;
+  }
+
+  .menu {
+    display: flex;
+    align-items: center;
+    height: calc(42 * var(--u));
+    color: var(--color-heading);
+    text-transform: uppercase;
+  }
+
+  .logo {
+    flex-shrink: 0;
+  }
+
+  .logo-image {
+    width: calc(114 * var(--u));
+    height: auto;
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    width: calc(1190 * var(--u));
+    margin-left: calc(140 * var(--u));
+  }
+
+  .link {
+    transition: color 0.2s;
+  }
+
+  .link:hover,
+  .link:focus-visible {
+    color: var(--color-accent);
+  }
+
+  .legal {
+    display: flex;
+    justify-content: space-between;
+    margin-top: calc(92 * var(--u));
+  }
+
+  .documents {
+    display: flex;
+    gap: calc(110 * var(--u));
+    list-style: none;
+  }
+
+  @media (max-width: 767.98px) {
+    .footer {
+      height: calc(326 * var(--u));
+      padding: calc(45 * var(--u)) calc(23 * var(--u)) 0 calc(21 * var(--u));
+    }
+
+    .footer::before {
+      left: calc(23 * var(--u));
+      width: calc(329 * var(--u));
+    }
+
+    .nav,
+    .footer :global(.contacts span) {
+      display: none;
+    }
+
+    .menu {
+      height: calc(49 * var(--u));
+    }
+
+    .footer :global(.contacts) {
+      --social-scale: 1;
+      gap: calc(12 * var(--u));
+    }
+
+    .logo-image {
+      width: calc(114 * var(--u));
+    }
+
+    .legal {
+      flex-direction: column-reverse;
+      align-items: center;
+      margin-top: calc(45 * var(--u));
+      text-align: center;
+    }
+
+    .legal > p {
+      margin-top: calc(36 * var(--u));
+      font-size: calc(12 * var(--u));
+    }
+
+    .documents {
+      display: grid;
+      gap: calc(7 * var(--u));
+    }
+  }
+</style>

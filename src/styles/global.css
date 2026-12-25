@@ -1,0 +1,126 @@
+@import './variables.css';
+
+/* block: доки шрифт вантажиться, запасний не показуємо, щоб текст не блимав */
+@font-face {
+  font-family: 'Manrope Variable';
+  src: url('/fonts/manrope-latin.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: block;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face {
+  font-family: 'Manrope Variable';
+  src: url('/fonts/manrope-latin-ext.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: block;
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Manrope Variable';
+  src: url('/fonts/manrope-cyrillic.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: block;
+  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+
+@font-face {
+  font-family: 'Manrope Variable';
+  src: url('/fonts/manrope-cyrillic-ext.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: block;
+  unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;
+}
+
+@font-face {
+  font-family: 'Bebas Neue Pro';
+  src: url('/fonts/bebas-neue-pro-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Deviantly Brush';
+  src: url('/fonts/deviantly-brush.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
+/* Скотч і папір виходять за край екрана. Обрізаємо тут: обрізання на html телефони не враховують і розширюють сторінку */
+main {
+  overflow-x: clip;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased; /* без цього Mac малює текст товстішим, ніж у макеті */
+  -moz-osx-font-smoothing: grayscale;
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-body);
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+/* Переноси рядків із контенту, див. Lines.astro */
+@media (min-width: 768px) {
+  .only-mobile {
+    display: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .only-desktop {
+    display: none;
+  }
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* М'яке натискання кнопок. Окрема властивість scale не чіпає transform самих кнопок */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.arrows .arrow, .social, .play, .burger, .menu-close, .booking .close) {
+    transition: scale 0.35s cubic-bezier(0.3, 0.7, 0.3, 1), transform 0.2s, opacity 0.2s, color 0.2s !important;
+  }
+
+  /* Прозорістю цих кнопок керує поява при скролі: з переходом вони блимали б */
+  .button {
+    transition: scale 0.35s cubic-bezier(0.3, 0.7, 0.3, 1), color 0.2s !important;
+  }
+
+  :is(.button, .arrows .arrow, .social, .play, .burger, .menu-close, .booking .close):active:not(:disabled) {
+    scale: 0.96;
+    transition-duration: 0.15s !important;
+  }
+}

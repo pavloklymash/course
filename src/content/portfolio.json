@@ -1,0 +1,63 @@
+{
+  "label": "portfolio",
+  "title": "Мои работы",
+  "startIndex": 1,
+  "works": [
+    {
+      "name": "Carpathians Cosmetics",
+      "text": "Natural Cosmetics",
+      "image": "portfolio/carpathians-cosmetics.webp",
+      "alt": "Сайт Carpathians Cosmetics"
+    },
+    {
+      "name": "Judith Schleicher",
+      "text": "Interior Architecture",
+      "image": "portfolio/judith-schleicher.webp",
+      "alt": "Сайт Judith Schleicher"
+    },
+    {
+      "name": "Next Interior",
+      "text": "Interior Design Studio",
+      "image": "portfolio/next-interior.webp",
+      "alt": "Сайт Next Interior"
+    },
+    {
+      "name": "La Luce",
+      "text": "Italian Restaurant",
+      "image": "portfolio/la-luce.webp",
+      "alt": "Сайт La Luce"
+    },
+    {
+      "name": "Digital Pro",
+      "text": "Digital Marketing Agency",
+      "image": "portfolio/digital-pro.webp",
+      "alt": "Сайт Digital Pro"
+    },
+    {
+      "name": "Velaro",
+      "text": "Luxury Real Estate",
+      "image": "portfolio/velaro.webp",
+      "alt": "Сайт Velaro"
+    },
+    {
+      "name": "Shisha Lounge",
+      "text": "Hookah Lounge & Bar",
+      "image": "portfolio/shisha-lounge.webp",
+      "alt": "Сайт Shisha Lounge"
+    },
+    {
+      "name": "Zwin",
+      "text": "Wine Bar",
+      "image": "portfolio/zwin.webp",
+      "alt": "Сайт Zwin"
+    },
+    {
+      "name": "Anchored Agency",
+      "text": "Marketing Agency",
+      "image": "portfolio/anchored-agency.webp",
+      "alt": "Сайт Anchored Agency"
+    }
+  ],
+  "prev": "Предыдущая работа",
+  "next": "Следующая работа"
+}

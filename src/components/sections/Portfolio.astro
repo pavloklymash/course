@@ -1,0 +1,309 @@
+---
+import { Image } from 'astro:assets';
+import SectionHeading from '../SectionHeading.astro';
+import ArrowButtons from '../ArrowButtons.astro';
+import content from '../../content/portfolio.json';
+import { image } from '../../utils/assets';
+
+const { label, title, startIndex, works, prev, next } = content;
+---
+
+<section
+  class="portfolio"
+  id="projects"
+  data-start={startIndex}
+>
+  <div class="heading">
+    <SectionHeading label={label} title={title} />
+  </div>
+
+  <canvas class="canvas" aria-hidden="true"></canvas>
+  <ul class="slides">
+    {works.map((work) => <li><Image class="slide" src={image(work.image)} alt={work.alt} /></li>)}
+  </ul>
+
+  <div class="captions" aria-live="polite" data-reveal>
+    {works.map((work, i) => (
+      <div class:list={['caption', { active: i === startIndex }]}>
+        <h3 class="name"><span class="line">{work.name}</span></h3>
+        <p class="text"><span class="line">{work.text}</span></p>
+      </div>
+    ))}
+  </div>
+
+  <div class="buttons" data-reveal>
+    <ArrowButtons prev={prev} next={next} />
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { createCurvedGallery } from '../../utils/curved-gallery';
+
+  const section = document.querySelector<HTMLElement>('.portfolio')!;
+  const canvas = section.querySelector('canvas')!;
+  const slides = [...section.querySelectorAll<HTMLImageElement>('.slide')];
+  const captions = [...section.querySelectorAll<HTMLElement>('.caption')];
+  const lines = captions.map((caption) => caption.querySelectorAll('.line'));
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  let target = Number(section.dataset.start);
+  const state = { position: target };
+
+  // Якщо вигнутий слайдер не запустився, показуємо звичайні картинки
+  function showFlat() {
+    section.classList.remove('curved');
+    section.classList.add('flat');
+  }
+
+  async function start() {
+    slides.forEach((slide) => (slide.loading = 'eager'));
+    await Promise.all(slides.map((slide) => slide.decode()));
+
+    const gallery = createCurvedGallery(canvas, slides);
+    if (!gallery) throw new Error('WebGL недоступний');
+    gallery.draw(state.position);
+    section.classList.add('curved');
+    canvas.addEventListener('webglcontextlost', showFlat);
+
+    function goTo(next: number, duration: number, ease: string) {
+      const step = Math.sign(next - target);
+      const count = captions.length;
+      if ((next - target) % count) showCaption(((next % count) + count) % count, step);
+      target = next;
+      gsap.to(state, {
+        position: target,
+        duration: reduced.matches ? 0 : duration,
+        ease,
+        overwrite: true,
+        onUpdate: () => gallery!.draw(state.position),
+      });
+    }
+
+    section.querySelectorAll<HTMLButtonElement>('.buttons button').forEach((button) => {
+      button.addEventListener('click', () => goTo(target + Number(button.dataset.step), 1.2, 'power3.inOut'));
+    });
+
+    // Перетягування мишкою або пальцем
+    let pointer: number | null = null;
+    let lastX = 0;
+    let lastTime = 0;
+    let speed = 0; // картинок за мілісекунду
+    let from = 0;
+
+    canvas.addEventListener('pointerdown', (event) => {
+      if (pointer !== null || event.button !== 0) return;
+      pointer = event.pointerId;
+      canvas.setPointerCapture(pointer);
+      gsap.killTweensOf(state);
+      from = state.position;
+      lastX = event.clientX;
+      lastTime = event.timeStamp;
+      speed = 0;
+      section.classList.add('dragging');
+    });
+
+    canvas.addEventListener('pointermove', (event) => {
+      if (event.pointerId !== pointer) return;
+      const shift = -gallery.toSlides(event.clientX - lastX);
+      const time = Math.max(event.timeStamp - lastTime, 1);
+      speed = speed * 0.6 + (shift / time) * 0.4;
+      lastX = event.clientX;
+      lastTime = event.timeStamp;
+      state.position += shift;
+      gallery.draw(state.position);
+    });
+
+    const release = (event: PointerEvent) => {
+      if (event.pointerId !== pointer) return;
+      pointer = null;
+      section.classList.remove('dragging');
+      if (event.timeStamp - lastTime > 100) speed = 0; // мишка зупинилась перед відпусканням
+      // Швидкий рух докидає стрічку далі; помітного зсуву вистачає, щоб перейти до сусідньої роботи
+      const moved = state.position - from;
+      const thrown = state.position + gsap.utils.clamp(-1, 1, speed * 250);
+      const nudge = Math.abs(moved) > 0.12 ? Math.sign(moved) * 0.35 : 0;
+      goTo(Math.round(thrown + (speed * moved >= 0 ? nudge : 0)), 0.8, 'power3.out');
+    };
+    canvas.addEventListener('pointerup', release);
+    canvas.addEventListener('pointercancel', release);
+  }
+
+  // Старий підпис виїжджає вгору або вниз, новий з'являється з протилежного боку
+  function showCaption(index: number, step: number) {
+    const duration = reduced.matches ? 0 : 0.6;
+    captions.forEach((caption, i) => {
+      const wasActive = caption.classList.contains('active');
+      caption.classList.toggle('active', i === index);
+      if (i === index) {
+        gsap.fromTo(lines[i], { yPercent: 110 * step }, {
+          yPercent: 0, duration, delay: duration * 0.7, stagger: 0.06, ease: 'power3.out', overwrite: true,
+        });
+      } else if (wasActive) {
+        gsap.to(lines[i], { yPercent: -110 * step, duration, stagger: 0.04, ease: 'power3.in', overwrite: true });
+      } else {
+        gsap.set(lines[i], { yPercent: 110, overwrite: true });
+      }
+    });
+  }
+
+  // Готуємо слайдер, коли до блоку лишається близько екрана прокрутки
+  new IntersectionObserver((entries, observer) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    start().catch(showFlat);
+  }, { rootMargin: '100% 0px' }).observe(section);
+</script>
+
+<style>
+  .portfolio {
+    position: relative;
+    height: calc(1135 * var(--u));
+    overflow: hidden;
+  }
+
+  .heading {
+    position: relative;
+    z-index: 1;
+  }
+
+  .canvas {
+    position: absolute;
+    top: calc(160 * var(--u));
+    left: 0;
+    width: 100%;
+    height: calc(700 * var(--u));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  /* Звичайні картинки: видно, лише якщо немає JS або вигнутий слайдер не запустився */
+  .slides {
+    position: absolute;
+    top: calc(260 * var(--u));
+    left: 0;
+    display: flex;
+    gap: calc(40 * var(--u));
+    align-items: center;
+    width: 100%;
+    padding-inline: calc(50% - 320.5 * var(--u)); /* перша робота стоїть по центру */
+    overflow-x: auto;
+    list-style: none;
+  }
+
+  .slide {
+    width: calc(641 * var(--u));
+    height: calc(500 * var(--u));
+    max-width: none;
+    border-radius: var(--radius-work);
+  }
+
+  .curved .canvas {
+    opacity: 1;
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: pan-y; /* вертикальний свайп і далі прокручує сторінку */
+  }
+
+  .dragging .canvas {
+    cursor: grabbing;
+  }
+
+  :global(.js) .portfolio:not(.flat) .slides {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .captions {
+    position: absolute;
+    top: calc(795 * var(--u));
+    left: 0;
+    display: grid;
+    width: 100%;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .caption {
+    grid-area: 1 / 1;
+  }
+
+  .caption:not(.active) {
+    visibility: hidden;
+    transition: visibility 0s 0.7s;
+  }
+
+  .name,
+  .text {
+    overflow: hidden;
+  }
+
+  .line {
+    display: block;
+  }
+
+  .name {
+    color: var(--color-heading);
+    font-family: var(--font-heading);
+    font-size: var(--text-h3);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-heading);
+    text-transform: uppercase;
+  }
+
+  .text {
+    margin-top: calc(16 * var(--u));
+    color: color-mix(in srgb, var(--color-heading) 80%, transparent);
+    font-size: var(--text-caption);
+  }
+
+  .buttons {
+    position: absolute;
+    top: calc(922 * var(--u));
+    left: 50%;
+    display: none;
+    transform: translateX(-50%);
+  }
+
+  :global(.js) .portfolio:not(.flat) .buttons {
+    display: block;
+  }
+
+  @media (max-width: 767.98px) {
+    .portfolio {
+      height: calc(623 * var(--u));
+    }
+
+    .canvas {
+      top: calc(101 * var(--u));
+      height: calc(276 * var(--u)); /* із запасом на вигин біля країв екрана */
+    }
+
+    .slides {
+      top: calc(124 * var(--u));
+      gap: calc(15 * var(--u));
+      padding-inline: calc(50% - 147.5 * var(--u));
+    }
+
+    .slide {
+      width: calc(295 * var(--u));
+      height: calc(230 * var(--u));
+      border-radius: calc(2.6 * var(--u));
+    }
+
+    .captions {
+      top: calc(376 * var(--u));
+    }
+
+    .text {
+      margin-top: calc(4 * var(--u));
+      font-size: var(--text-small);
+    }
+
+    .buttons {
+      top: calc(461.5 * var(--u));
+    }
+  }
+</style>

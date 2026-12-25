@@ -1,0 +1,24 @@
+{
+  "url": "",
+  "lang": "ru",
+  "locale": "ru_RU",
+  "name": "Klymash Study",
+  "title": "Курс веб-дизайна с нуля и AI — наставничество Klymash Study",
+  "description": "Авторское наставничество по веб-дизайну: 8 недель, 8 практических модулей, Figma, создание сайтов с AI, портфолио и поиск клиентов. Старт 30 января 2027.",
+  "preview": {
+    "image": "seo/preview.jpg",
+    "alt": "Klymash Study — дизайн, который меняет правила"
+  },
+  "themeColor": "#0e0e0e",
+  "course": {
+    "name": "Наставничество по веб-дизайну и созданию сайтов с AI",
+    "startDate": "2027-01-30",
+    "weeks": 8,
+    "currency": "EUR",
+    "level": "Для начинающих и практикующих дизайнеров"
+  },
+  "author": {
+    "name": "Pavlo Klymash",
+    "jobTitle": "Веб-дизайнер и наставник"
+  }
+}

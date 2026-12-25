@@ -1,0 +1,556 @@
+---
+import SectionHeading from '../SectionHeading.astro';
+import Paper from '../Paper.astro';
+import content from '../../content/program.json';
+import { image, svg } from '../../utils/assets';
+
+const { label, title, subtitle, text, lessonsLabel, resultLabel, modules, images } = content;
+const mask = (path: string) => `url("${image(path).src}")`;
+const pad = (n: number) => String(n).padStart(2, '0');
+// До 4 уроків — один стовпчик, більше — два
+const rows = (count: number) => (count > 4 ? Math.ceil(count / 2) : count);
+---
+
+<section
+  class="program"
+  id="program"
+  style={{
+    '--rays': mask(images.rays),
+    '--ring': `url("${svg(images.ring)}")`,
+    '--cross': mask(images.cross),
+    '--line': `url("${svg(images.line)}")`,
+    '--shadow-yellow': mask(images.shadowYellow),
+    '--shadow-white': mask(images.shadowWhite),
+    '--shadow-dark': mask(images.shadowDark),
+  }}
+>
+  <span class="rays rays-left"></span>
+  <span class="rays rays-right"></span>
+  <div class="top">
+    <SectionHeading label={label} title={title} reveal={false} />
+  </div>
+  <p class="subtitle">{subtitle}</p>
+  <p class="intro">{text}</p>
+
+  <div class="stack">
+    {modules.map((module, i) => {
+      const pinned = i === modules.length - 1; // остання картка приклеєна скотчем і завжди відкрита
+      return (
+        <article class:list={['card', module.theme, { pinned }]}>
+          <Paper class="paper" src={module.paper} mobile={module.paperMobile} />
+          <h3 class="head">
+            {pinned ? (
+              <span class="row">
+                <span class="index" aria-hidden="true">{pad(i + 1)} |</span>
+                <span>{module.title.split('{br}').map((part, k) => <>{k > 0 && <br class="mobile" />}{part}</>)}</span>
+              </span>
+            ) : (
+              <button class="row" type="button" aria-expanded="true" aria-controls={`module-${i + 1}`}>
+                <span class="index" aria-hidden="true">{pad(i + 1)} |</span>
+                <span>{module.title.split('{br}').map((part, k) => <>{k > 0 && <br class="mobile" />}{part}</>)}</span>
+                <span class="toggle"><span class="cross"></span></span>
+              </button>
+            )}
+          </h3>
+          <div class="body" id={`module-${i + 1}`}>
+            <div class="inner">
+              <p class="lessons-label">{lessonsLabel}</p>
+              <ol class="lessons" style={{ '--rows': rows(module.lessons.length) }}>
+                {module.lessons.map((lesson, k) => (
+                  <li class="lesson">
+                    <span class="lesson-index" aria-hidden="true">{pad(k + 1)} |</span>
+                    {lesson}
+                  </li>
+                ))}
+              </ol>
+              <p class="result"><strong>{resultLabel}</strong> {module.result}</p>
+            </div>
+          </div>
+        </article>
+      );
+    })}
+    <Paper class="tape tape-left" src={images.tape} />
+    <Paper class="tape tape-right" src={images.tape} />
+  </div>
+</section>
+
+<script>
+  import { accordion } from '../../utils/accordion';
+
+  // Картка виїжджає з-під наступних: вони зсуваються вниз і відкривають текст, який стоїть нерухомо.
+  // Приклеєна скотчем завжди відкрита
+  accordion(
+    [...document.querySelectorAll<HTMLElement>('.program .card:not(.pinned)')].map((root) => ({
+      root,
+      button: root.querySelector<HTMLElement>('button')!,
+      body: root.querySelector<HTMLElement>('.body')!,
+      cross: root.querySelector<HTMLElement>('.cross')!,
+    })),
+    { reveal: true },
+  );
+</script>
+
+<style>
+  .program {
+    position: relative;
+    padding: calc(400.5 * var(--u)) 0 calc(160 * var(--u));
+  }
+
+  .top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+
+  .rays {
+    position: absolute;
+    top: calc(102.5 * var(--u));
+    width: calc(90.7 * var(--u));
+    height: calc(117.7 * var(--u));
+    background: var(--color-accent);
+    mask: var(--rays) center / 100% 100% no-repeat;
+  }
+
+  .rays-left {
+    left: calc(464.6 * var(--u));
+    transform: translate(-50%, -50%) scaleX(-1) rotate(-75deg);
+  }
+
+  .rays-right {
+    left: calc(1441.6 * var(--u));
+    transform: translate(-50%, -50%) rotate(-75deg);
+  }
+
+  .subtitle,
+  .intro {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    line-height: var(--leading-body);
+    text-align: center;
+  }
+
+  .subtitle {
+    top: calc(245.5 * var(--u));
+    color: var(--color-accent);
+    font-family: var(--font-heading);
+    font-size: var(--text-subtitle);
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+  }
+
+  .intro {
+    top: calc(294.5 * var(--u));
+    color: var(--color-heading);
+    font-size: var(--text-body);
+    font-weight: var(--weight-medium);
+  }
+
+  .stack {
+    position: relative;
+  }
+
+  .card {
+    --ink: var(--color-text-on-light);
+    --paper-width: 1788;
+    --paper-height: max(578 * var(--u), 100% + 66 * var(--u));
+    --shadow: var(--shadow-white);
+    position: relative;
+    color: var(--ink);
+  }
+
+  .yellow {
+    --ink: var(--color-text-on-accent);
+    --paper-width: 1774;
+    --shadow: var(--shadow-yellow);
+  }
+
+  .dark {
+    --ink: var(--color-heading);
+    --paper-width: 1760;
+    --shadow: var(--shadow-dark);
+  }
+
+  /* Аркуш довший за закриту картку: його низ ховається під наступними */
+  .paper {
+    position: absolute;
+    top: calc(-4 * var(--u));
+    left: 50%;
+    width: calc(var(--paper-width) * var(--u));
+    height: var(--paper-height);
+    max-width: none;
+    transform: translateX(-50%);
+  }
+
+  .pinned {
+    --paper-height: max(578 * var(--u), 100% + 8 * var(--u));
+  }
+
+  /* Тінь на попередній картці: розмитий силует цього ж аркуша, на 70px ширший з кожного боку */
+  .card::before {
+    content: '';
+    position: absolute;
+    top: calc(-74 * var(--u));
+    left: 50%;
+    width: calc((var(--paper-width) + 140) * var(--u));
+    height: calc(var(--paper-height) + 140 * var(--u));
+    background: var(--shadow) center / 100% 100% no-repeat;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .head {
+    position: relative;
+    font-size: var(--text-h3);
+    font-weight: var(--weight-bold);
+  }
+
+  .row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: calc(151 * var(--u));
+    padding: calc(6 * var(--u)) 0 0 calc(246 * var(--u));
+    color: inherit;
+    font-family: var(--font-heading);
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-heading);
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  button.row {
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .index,
+  .lesson-index {
+    position: absolute;
+    font-family: var(--font-accent);
+    font-weight: var(--weight-regular);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .index {
+    top: calc(34 * var(--u));
+    right: calc(100% - 224 * var(--u));
+    font-size: var(--text-module-index);
+    line-height: calc(70 * var(--u));
+  }
+
+  .toggle {
+    position: absolute;
+    top: calc(54 * var(--u));
+    left: calc(1747 * var(--u));
+    width: calc(50 * var(--u));
+    height: calc(50 * var(--u));
+    transition: scale 0.3s;
+  }
+
+  .row:hover .toggle {
+    scale: 1.12;
+  }
+
+  .toggle::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    mask: var(--ring) center / 100% 100% no-repeat;
+  }
+
+  .cross {
+    position: absolute;
+    top: calc(14.5 * var(--u));
+    left: calc(14.5 * var(--u));
+    width: calc(21 * var(--u));
+    height: calc(21 * var(--u));
+    background: var(--ink);
+    mask: var(--cross) center / 100% 100% no-repeat;
+  }
+
+  .body {
+    position: relative;
+    overflow: hidden;
+    font-size: var(--text-body);
+    font-weight: var(--weight-medium);
+  }
+
+  /* Одразу закриті, щоб під час завантаження нічого не стрибало. Без JS — усе відкрито */
+  :global(.js) .card:not(.pinned) .body {
+    height: 0;
+    visibility: hidden;
+  }
+
+  :global(.js) .card:not(.pinned) .cross {
+    transform: rotate(-45deg);
+  }
+
+  .inner {
+    padding: calc(5 * var(--u)) calc(124 * var(--u)) calc(42 * var(--u)) calc(130 * var(--u));
+  }
+
+  .pinned .inner {
+    padding-bottom: calc(45 * var(--u));
+  }
+
+  .lessons-label {
+    font-weight: var(--weight-bold);
+    line-height: calc(33 * var(--u));
+  }
+
+  .lessons {
+    position: relative;
+    display: grid;
+    grid-template-rows: repeat(var(--rows), calc(55 * var(--u)));
+    grid-auto-flow: column;
+    grid-auto-columns: calc(874 * var(--u));
+    align-items: center;
+    padding: calc(3 * var(--u)) 0 calc(23 * var(--u));
+    list-style: none;
+  }
+
+  .lessons::after {
+    content: '';
+    position: absolute;
+    bottom: calc(-1.5 * var(--u));
+    left: calc(-4 * var(--u));
+    width: calc(1672 * var(--u));
+    height: calc(3 * var(--u));
+    background: var(--ink);
+    mask: var(--line) center / 100% 100% no-repeat;
+    transform: rotate(180deg);
+  }
+
+  .lesson {
+    position: relative;
+    padding-left: calc(60 * var(--u));
+    line-height: var(--leading-body);
+    white-space: nowrap;
+  }
+
+  .lesson-index {
+    top: 50%;
+    right: calc(100% - 44 * var(--u));
+    font-size: var(--text-lesson-index);
+    line-height: calc(70 * var(--u));
+    transform: translateY(calc(-50% - 2.5 * var(--u)));
+  }
+
+  .result {
+    margin-top: calc(24 * var(--u));
+    line-height: calc(33 * var(--u));
+    white-space: pre-line;
+  }
+
+  .result strong {
+    font-weight: var(--weight-bold);
+  }
+
+  .tape {
+    position: absolute;
+    width: calc(185.5 * var(--u));
+    height: calc(66.6 * var(--u));
+    max-width: none;
+    pointer-events: none;
+  }
+
+  .tape-left {
+    bottom: calc(13.7 * var(--u));
+    left: calc(4.3 * var(--u));
+    transform: rotate(240deg);
+  }
+
+  .tape-right {
+    bottom: calc(19.7 * var(--u));
+    left: calc(1706.3 * var(--u));
+    transform: rotate(150deg);
+  }
+
+  /* {br} у назві модуля — перенос лише на телефоні */
+  @media (min-width: 768px) {
+    .mobile {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .program {
+      padding: calc(283 * var(--u)) 0 calc(76 * var(--u));
+    }
+
+    .rays {
+      top: calc(88.5 * var(--u));
+      width: calc(28 * var(--u));
+      height: calc(36.4 * var(--u));
+    }
+
+    .rays-left {
+      left: calc(63.5 * var(--u));
+    }
+
+    .rays-right {
+      left: calc(307 * var(--u));
+    }
+
+    .subtitle {
+      top: calc(162 * var(--u));
+      font-size: var(--text-h4);
+    }
+
+    .intro {
+      top: calc(203 * var(--u));
+      left: calc(50 * var(--u));
+      width: calc(275 * var(--u));
+    }
+
+    .card {
+      --paper-width: 350;
+      --paper-height: max(510 * var(--u), 100% + 60 * var(--u));
+      --ink: var(--color-text-on-accent);
+    }
+
+    .yellow {
+      --paper-width: 337;
+    }
+
+    .dark {
+      --paper-width: 341;
+      --ink: var(--color-heading);
+    }
+
+    .pinned {
+      --paper-height: calc(100% + 8 * var(--u));
+    }
+
+    /* М'яка тінь на попередній картці */
+    .card::before {
+      display: none;
+    }
+
+    /* Аркуш довший за найдовший модуль: картка лише відкриває його нижню частину, сам папір не розтягується */
+    .card:not(.pinned) .paper {
+      object-fit: cover;
+      object-position: top;
+      border-radius: 0 0 calc(25 * var(--u)) calc(25 * var(--u));
+    }
+
+    .paper {
+      filter: drop-shadow(0 calc(-2 * var(--u)) calc(9 * var(--u)) color-mix(in srgb, var(--color-bg) 38%, transparent));
+    }
+
+    .head {
+      font-size: var(--text-h4);
+    }
+
+    .row {
+      height: auto;
+      min-height: calc(73.5 * var(--u));
+      padding: calc(24 * var(--u)) calc(88 * var(--u)) calc(18 * var(--u)) calc(99 * var(--u));
+      line-height: calc(27 * var(--u));
+      white-space: normal;
+      text-wrap: balance;
+      letter-spacing: 0;
+    }
+
+    .pinned .row {
+      padding-right: calc(30 * var(--u));
+    }
+
+    .index {
+      top: calc(2 * var(--u));
+      right: auto;
+      font-size: var(--text-index);
+      left: calc(46.5 * var(--u));
+    }
+
+    .toggle {
+      top: calc(20 * var(--u));
+      left: calc(297 * var(--u));
+      width: calc(35 * var(--u));
+      height: calc(35 * var(--u));
+    }
+
+    .cross {
+      top: calc(10 * var(--u));
+      left: calc(10 * var(--u));
+      width: calc(15 * var(--u));
+      height: calc(15 * var(--u));
+    }
+
+    .inner {
+      padding: 0 calc(44 * var(--u)) calc(16 * var(--u)) calc(46 * var(--u));
+      margin-top: calc(-5 * var(--u));
+    }
+
+    .pinned .inner {
+      padding-bottom: calc(52 * var(--u));
+      margin-top: calc(5 * var(--u));
+    }
+
+    .lessons-label {
+      font-size: calc(20 * var(--u));
+      line-height: calc(27 * var(--u));
+    }
+
+    .lessons {
+      grid-template-rows: none;
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      row-gap: calc(15 * var(--u));
+      padding: calc(14.5 * var(--u)) 0 calc(23.5 * var(--u));
+    }
+
+    .lessons::after {
+      bottom: calc(-1 * var(--u));
+      left: calc(5 * var(--u));
+      width: calc(273 * var(--u));
+      height: calc(2 * var(--u));
+    }
+
+    .lesson {
+      padding-left: calc(39 * var(--u));
+      white-space: normal;
+      line-height: calc(22 * var(--u));
+    }
+
+    .lesson-index {
+      right: calc(100% - 28 * var(--u));
+      font-size: var(--text-h4);
+      top: calc(12 * var(--u));
+      transform: translateY(-50%);
+    }
+
+    .result {
+      margin: calc(23 * var(--u)) 0 0 calc(4 * var(--u));
+      font-size: var(--text-small);
+      line-height: calc(19 * var(--u));
+      white-space: normal;
+    }
+
+    .tape {
+      width: calc(105 * var(--u));
+      height: calc(35 * var(--u));
+    }
+
+    .tape-left {
+      bottom: calc(17 * var(--u));
+      left: calc(-14 * var(--u));
+      transform: rotate(242.84deg);
+    }
+
+    .tape-right {
+      bottom: calc(13 * var(--u));
+      left: calc(279.5 * var(--u));
+      transform: rotate(137deg);
+    }
+  }
+</style>

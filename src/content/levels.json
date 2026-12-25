@@ -1,0 +1,74 @@
+{
+  "label": "mentorship",
+  "title": "Обучение подходит\nдля любого уровня подготовки",
+  "cards": [
+    {
+      "level": "beginner",
+      "text": [
+        {
+          "text": "Ты хочешь освоить веб-⁠дизайн "
+        },
+        {
+          "text": "с нуля",
+          "underline": "short"
+        },
+        {
+          "text": ", получить новую профессию и "
+        },
+        {
+          "text": "начать зарабатывать",
+          "underline": "long"
+        },
+        {
+          "text": " на своих навыках"
+        }
+      ]
+    },
+    {
+      "level": "freelancer",
+      "text": [
+        {
+          "text": "Ты уже занимаешься{br}дизайном, но не знаешь,{br}где "
+        },
+        {
+          "text": "искать клиентов",
+          "underline": "short"
+        },
+        {
+          "text": ",{br}как получать заказы{br}и выйти на "
+        },
+        {
+          "text": "стабильный доход",
+          "underline": "long"
+        }
+      ]
+    },
+    {
+      "level": "level up",
+      "text": [
+        {
+          "text": "Ты хочешь повысить{br}уровень своих работ,{br}"
+        },
+        {
+          "text": "увеличить стоимость услуг",
+          "underline": "short"
+        },
+        {
+          "text": "{br}и выйти на "
+        },
+        {
+          "text": "новый{br}профессиональный уровень",
+          "underline": "long"
+        }
+      ]
+    }
+  ],
+  "images": {
+    "card": "levels/card.webp",
+    "cardMobile": "levels/mobile-card.webp",
+    "spark": "levels/spark.png",
+    "lineLabel": "levels/line-label.png",
+    "lineShort": "levels/line-short.png",
+    "lineLong": "levels/line-long.png"
+  }
+}

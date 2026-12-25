@@ -1,0 +1,31 @@
+{
+  "title": ["Дизайн,", "который", "меняет", "правила"],
+  "description": {
+    "accent": "Авторское наставничество",
+    "text": "для тех, кто хочет освоить современный веб-дизайн, создавать сайты с помощью AI и работать с клиентами по всему миру."
+  },
+  "button": { "text": "Стать участником", "href": "#pricing" },
+  "features": ["8 недель обучения", "8 практических модулей", "Ограниченный набор"],
+  "start": { "label": "start", "date": "30.01.27" },
+  "intro": { "lines": ["watch", "the intro"], "video": "/video/intro.mp4", "playLabel": "Смотреть видео со звуком", "pauseLabel": "Поставить на паузу" },
+  "tag": ["Design", "AI"],
+  "motto": ["Break the rules.", "Create your own."],
+  "images": {
+    "backgroundMobile": "hero/mobile-background.webp",
+    "dateLine": "levels/line-long.png",
+    "background": "hero/background.jpg",
+    "hand": "hero/hand.png",
+    "phoneFrame": "hero/phone-frame.png",
+    "phoneScreen": { "src": "hero/phone-screen.png", "alt": "Pavlo Klymash рассказывает о наставничестве по веб-дизайну" },
+    "phoneScreenMask": "hero/phone-screen-mask.svg",
+    "playRing": "hero/play-ring.svg",
+    "play": "hero/play.svg",
+    "star": "hero/star.png",
+    "arrow": "hero/arrow.png",
+    "crown": "hero/crown.svg",
+    "scribble": "hero/scribble.svg",
+    "check": "hero/check.svg",
+    "motto": "hero/mark.svg",
+    "cross": ["hero/cross-1.svg", "hero/cross-2.svg"]
+  }
+}

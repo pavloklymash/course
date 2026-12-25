@@ -1,0 +1,246 @@
+---
+import SectionHeading from '../SectionHeading.astro';
+import Paper from '../Paper.astro';
+import content from '../../content/beyond.json';
+import { image } from '../../utils/assets';
+
+const { label, title, cards, images } = content;
+const mask = (path: string) => `url("${image(path).src}")`;
+---
+
+<section class="beyond" style={{ '--line': mask(images.line) }}>
+  <SectionHeading label={label} title={title} />
+
+  <ul class="cards" data-reveal-group>
+    {cards.map((card) => (
+      <li class={`card ${card.theme}`}>
+        <div class="sheet">
+          <Paper class="paper" src={card.paper} mobile={card.paperMobile} />
+          {card.icons.map((icon) => <span class="icon" style={{ '--icon': mask(icon) }}></span>)}
+          <p class="text">{card.text}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  import { liftCards } from '../../utils/lift';
+
+  liftCards('.beyond .card');
+</script>
+
+<style>
+  .beyond {
+    position: relative;
+    height: calc(1042 * var(--u));
+  }
+
+  .beyond::before {
+    content: '';
+    position: absolute;
+    top: calc(220.1 * var(--u));
+    left: calc(1283.5 * var(--u));
+    width: calc(281 * var(--u));
+    height: calc(12.7 * var(--u));
+    background: var(--color-accent);
+    mask: var(--line) center / 100% 100% no-repeat;
+    transform: translate(-50%, -50%) rotate(-2.14deg);
+  }
+
+  .cards {
+    list-style: none;
+  }
+
+  /* Папір уже намальований під кутом, тому сама картка не повернута */
+  .card {
+    position: absolute;
+  }
+
+  .sheet {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .paper {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .yellow {
+    --angle: 5.65deg;
+    top: calc(267.3 * var(--u));
+    left: calc(66.8 * var(--u));
+    width: calc(635 * var(--u));
+    height: calc(461.5 * var(--u));
+    color: var(--color-text-on-accent);
+  }
+
+  .dark {
+    --angle: -4.89deg;
+    top: calc(425.7 * var(--u));
+    left: calc(626.8 * var(--u));
+    width: calc(631.5 * var(--u));
+    height: calc(455.5 * var(--u));
+    color: var(--color-light);
+  }
+
+  .white {
+    --angle: 8.5deg;
+    top: calc(304.7 * var(--u));
+    left: calc(1201 * var(--u));
+    width: calc(649 * var(--u));
+    height: calc(486.5 * var(--u));
+    color: var(--color-text-on-light);
+  }
+
+  .text {
+    position: absolute;
+    font-family: var(--font-heading);
+    font-size: var(--text-h4);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-h4);
+    text-align: center;
+    text-transform: uppercase;
+    white-space: pre;
+    transform: translate(-50%, -50%) rotate(var(--angle));
+  }
+
+  .yellow .text {
+    top: calc(287.3 * var(--u));
+    left: calc(317.6 * var(--u));
+  }
+
+  .dark .text {
+    top: calc(280.9 * var(--u));
+    left: calc(315.6 * var(--u));
+  }
+
+  .white .text {
+    top: calc(294.6 * var(--u));
+    left: calc(315.8 * var(--u));
+  }
+
+  .icon {
+    position: absolute;
+    background: currentColor;
+    mask: var(--icon) center / 100% 100% no-repeat;
+    transform: translate(-50%, -50%) rotate(var(--turn));
+  }
+
+  .yellow .icon {
+    --turn: 23.19deg;
+    top: calc(130.5 * var(--u));
+    left: calc(331.8 * var(--u));
+    width: calc(99.9 * var(--u));
+    height: calc(95 * var(--u));
+  }
+
+  .dark .icon {
+    --turn: -5.24deg;
+    top: calc(121.6 * var(--u));
+    left: calc(315.5 * var(--u));
+    width: calc(208.7 * var(--u));
+    height: calc(139.1 * var(--u));
+  }
+
+  .white .icon {
+    --turn: 7.24deg;
+    top: calc(133.9 * var(--u));
+    left: calc(296.9 * var(--u));
+    width: calc(83.1 * var(--u));
+    height: calc(58 * var(--u));
+  }
+
+  .white .icon + .icon {
+    top: calc(152.7 * var(--u));
+    left: calc(385.7 * var(--u));
+    width: calc(96.2 * var(--u));
+    height: calc(73 * var(--u));
+  }
+
+  @media (max-width: 767.98px) {
+    .beyond {
+      height: calc(877 * var(--u));
+    }
+
+    .beyond::before {
+      top: calc(140 * var(--u));
+      left: calc(266.5 * var(--u));
+      width: calc(101 * var(--u));
+      height: calc(5 * var(--u));
+    }
+
+    .yellow {
+      top: calc(159.5 * var(--u));
+      left: calc(22 * var(--u));
+      width: calc(330.7 * var(--u));
+      height: calc(241 * var(--u));
+    }
+
+    .dark {
+      --angle: -0.58deg;
+      top: calc(361 * var(--u));
+      left: calc(28 * var(--u));
+      width: calc(317.3 * var(--u));
+      height: calc(218.3 * var(--u));
+    }
+
+    .white {
+      --angle: 3.37deg;
+      top: calc(549 * var(--u));
+      left: calc(21.7 * var(--u));
+      width: calc(331.7 * var(--u));
+      height: calc(235 * var(--u));
+    }
+
+    .yellow .text {
+      top: calc(148.5 * var(--u));
+      left: calc(165.8 * var(--u));
+    }
+
+    .dark .text {
+      top: calc(136 * var(--u));
+      left: calc(157 * var(--u));
+    }
+
+    .white .text {
+      top: calc(143 * var(--u));
+      left: calc(163.3 * var(--u));
+    }
+
+    .yellow .icon {
+      top: calc(67.5 * var(--u));
+      left: calc(172.5 * var(--u));
+      width: calc(52 * var(--u));
+      height: calc(49.4 * var(--u));
+    }
+
+    .dark .icon {
+      --turn: -0.93deg;
+      top: calc(54 * var(--u));
+      left: calc(163 * var(--u));
+      width: calc(109 * var(--u));
+      height: calc(72.5 * var(--u));
+    }
+
+    .white .icon {
+      --turn: 2.1deg;
+      top: calc(61 * var(--u));
+      left: calc(145.8 * var(--u));
+      width: calc(43.5 * var(--u));
+      height: calc(30.4 * var(--u));
+    }
+
+    .white .icon + .icon {
+      top: calc(66.5 * var(--u));
+      left: calc(193.6 * var(--u));
+      width: calc(50.5 * var(--u));
+      height: calc(38.5 * var(--u));
+    }
+  }
+</style>

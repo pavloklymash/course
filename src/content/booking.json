@@ -1,0 +1,51 @@
+{
+  "title": "Забронируй место\nна наставничестве",
+  "text": "Заполни данные, чтобы я мог связаться с тобой и рассказать о наставничестве",
+  "close": "Закрыть форму",
+  "fields": [
+    {
+      "name": "name",
+      "label": "Твое имя",
+      "placeholder": "Андрей",
+      "autocomplete": "given-name",
+      "pattern": ".*\\S.*\\S.*",
+      "required": true
+    },
+    {
+      "name": "telegram",
+      "label": "Твой Telegram",
+      "placeholder": "@username",
+      "autocomplete": "off",
+      "pattern": "\\s*(@|https?://t\\.me/)?[A-Za-z][A-Za-z0-9_]{3,31}\\s*",
+      "required": true
+    },
+    {
+      "name": "instagram",
+      "label": "Твой Instagram",
+      "placeholder": "@username",
+      "autocomplete": "off",
+      "pattern": "\\s*(@|https?://(www\\.)?instagram\\.com/)?[A-Za-z0-9._]{1,30}/?\\s*",
+      "required": false
+    }
+  ],
+  "error": "Введи корректные данные",
+  "button": "Забронировать место",
+  "endpoint": "",
+  "telegram": "https://t.me/pavlo_klymash",
+  "message": "Привет! Хочу забронировать место на наставничестве.\nТариф: {plan}\nИмя: {name}\nTelegram: {telegram}\nInstagram: {instagram}",
+  "sent": {
+    "title": "Заявка отправлена",
+    "text": "Я свяжусь с тобой в Telegram в ближайшее время."
+  },
+  "chat": {
+    "title": "Остался один шаг",
+    "text": "Я открыл чат в Telegram с готовым сообщением — просто отправь его."
+  },
+  "failed": "Не получилось отправить. Попробуй еще раз или напиши мне в Telegram.",
+  "images": {
+    "paper": "booking/paper.webp",
+    "crown": "booking/crown.svg",
+    "cross": "common/close.png",
+    "input": "booking/input.svg"
+  }
+}

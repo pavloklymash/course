@@ -1,0 +1,256 @@
+---
+import { Image } from 'astro:assets';
+import Lines from '../Lines.astro';
+import Paper from '../Paper.astro';
+import content from '../../content/bonus.json';
+import { image } from '../../utils/assets';
+
+const { notes, images } = content;
+const mask = (path: string) => `url("${image(path).src}")`;
+---
+
+<section class="bonus" style={{ '--texture': mask(images.texture), '--texture-mobile': mask(images.textureMobile) }}>
+  <div class="texture"></div>
+
+  <ul class="notes" data-reveal-group>
+    {notes.map((note) => (
+      <li class={`note ${note.theme}`}>
+        <div class="sheet">
+          <Paper class="paper" src={note.paper} mobile={note.paperMobile} />
+          {note.title && <h3 class="title">{note.title}</h3>}
+          <span class="icon" style={{ '--icon': mask(note.icon) }}></span>
+          <p class="text"><Lines text={note.text} /></p>
+          <Image class="holder" src={image(note.holder)} alt="" />
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  import { liftCards } from '../../utils/lift';
+
+  liftCards('.bonus .note');
+</script>
+
+<style>
+  .bonus {
+    position: relative;
+    height: calc(772.5 * var(--u));
+  }
+
+  /* Темний папір із заломами, спільний із блоком тарифів */
+  .texture {
+    position: absolute;
+    top: calc(-445 * var(--u));
+    left: 0;
+    z-index: -1;
+    width: 100%;
+    height: calc(2880 * var(--u));
+    background: var(--texture) center / 100% 100% no-repeat;
+    mask-image: linear-gradient(
+      transparent calc(280 * var(--u)),
+      rgb(0 0 0 / 0.08) calc(329 * var(--u)),
+      rgb(0 0 0 / 0.29) calc(409 * var(--u)),
+      rgb(0 0 0 / 0.62) calc(489 * var(--u)),
+      rgb(0 0 0 / 0.86) calc(569 * var(--u)),
+      #000 calc(650 * var(--u)),
+      #000 calc(2540 * var(--u)),
+      rgb(0 0 0 / 0.89) calc(2619 * var(--u)),
+      rgb(0 0 0 / 0.74) calc(2679 * var(--u)),
+      rgb(0 0 0 / 0.5) calc(2739 * var(--u)),
+      rgb(0 0 0 / 0.27) calc(2799 * var(--u)),
+      rgb(0 0 0 / 0.1) calc(2850 * var(--u)),
+      transparent calc(2880 * var(--u))
+    );
+  }
+
+  .notes {
+    list-style: none;
+  }
+
+  /* Папір уже намальований під кутом, тому сама картка не повернута */
+  .note {
+    position: absolute;
+  }
+
+  .yellow {
+    --angle: 9.77deg;
+    top: calc(61 * var(--u));
+    left: calc(125 * var(--u));
+    width: calc(796.5 * var(--u));
+    height: calc(555 * var(--u));
+    color: var(--color-text-on-accent);
+  }
+
+  .dark {
+    --angle: -2.54deg;
+    top: calc(102 * var(--u));
+    left: calc(1018 * var(--u));
+    width: calc(757 * var(--u));
+    height: calc(474.5 * var(--u));
+    color: var(--color-light);
+  }
+
+  .sheet {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .paper {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .title,
+  .text {
+    position: absolute;
+    font-family: var(--font-heading);
+    font-size: var(--text-h4);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-h4);
+    text-align: center;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transform: translate(-50%, -50%) rotate(var(--angle));
+  }
+
+  .title {
+    top: calc(87.6 * var(--u));
+    left: calc(371.2 * var(--u));
+  }
+
+  .yellow .text {
+    top: calc(327.8 * var(--u));
+    left: calc(389.1 * var(--u));
+  }
+
+  .dark .text {
+    top: calc(335.4 * var(--u));
+    left: calc(382.2 * var(--u));
+  }
+
+  .icon {
+    position: absolute;
+    background: currentColor;
+    mask: var(--icon) center / 100% 100% no-repeat;
+    transform: translate(-50%, -50%) rotate(var(--turn));
+  }
+
+  .yellow .icon {
+    --turn: 32.96deg;
+    top: calc(166 * var(--u));
+    left: calc(416.7 * var(--u));
+    width: calc(99.9 * var(--u));
+    height: calc(95 * var(--u));
+  }
+
+  .dark .icon {
+    --turn: -2.54deg;
+    top: calc(186.6 * var(--u));
+    left: calc(376.1 * var(--u));
+    width: calc(122 * var(--u));
+    height: calc(91 * var(--u));
+  }
+
+  .holder {
+    position: absolute;
+  }
+
+  /* Затискач */
+  .yellow .holder {
+    top: calc(-2 * var(--u));
+    left: calc(91 * var(--u));
+    width: calc(142 * var(--u));
+    height: calc(133 * var(--u));
+    transform: translate(-50%, -50%) rotate(-26deg);
+  }
+
+  /* Кнопка */
+  .dark .holder {
+    top: calc(-44 * var(--u));
+    left: calc(340 * var(--u));
+    width: calc(104 * var(--u));
+    height: calc(113 * var(--u));
+  }
+
+  @media (max-width: 767.98px) {
+    .bonus {
+      height: calc(526 * var(--u));
+    }
+
+    .texture {
+      top: calc(-410 * var(--u));
+      height: calc(3020 * var(--u));
+      background-image: var(--texture-mobile);
+      mask-image: none;
+    }
+
+    .yellow {
+      --angle: 5.42deg;
+      top: calc(44 * var(--u));
+      left: calc(22.5 * var(--u));
+      width: calc(329.3 * var(--u));
+      height: calc(216 * var(--u));
+    }
+
+    .dark {
+      top: calc(228.7 * var(--u));
+      left: calc(23.7 * var(--u));
+      width: calc(328.7 * var(--u));
+      height: calc(206 * var(--u));
+    }
+
+    .title,
+    .text {
+      font-size: calc(20 * var(--u));
+    }
+
+    .title {
+      top: calc(38.4 * var(--u));
+      left: calc(161 * var(--u));
+    }
+
+    .yellow .text {
+      top: calc(128 * var(--u));
+      left: calc(154.5 * var(--u));
+    }
+
+    .dark .text {
+      top: calc(145.6 * var(--u));
+      left: calc(165.8 * var(--u));
+    }
+
+    .yellow .icon {
+      top: calc(60 * var(--u));
+      left: calc(169 * var(--u));
+      width: calc(44.4 * var(--u));
+      height: calc(42.2 * var(--u));
+    }
+
+    .dark .icon {
+      top: calc(81.4 * var(--u));
+      left: calc(163 * var(--u));
+      width: calc(53 * var(--u));
+      height: calc(39.5 * var(--u));
+    }
+
+    .yellow .holder {
+      top: calc(-6.5 * var(--u));
+      left: calc(21.5 * var(--u));
+      width: calc(59.6 * var(--u));
+      height: calc(55.8 * var(--u));
+    }
+
+    .dark .holder {
+      top: calc(-8.7 * var(--u));
+      left: calc(154.6 * var(--u));
+      width: calc(36 * var(--u));
+      height: calc(39 * var(--u));
+    }
+  }
+</style>

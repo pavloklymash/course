@@ -1,0 +1,180 @@
+---
+import DrawnIcon from '../DrawnIcon.astro';
+import Button from '../Button.astro';
+import content from '../../content/final.json';
+import { image } from '../../utils/assets';
+
+const { title, accent, button, images } = content;
+const mask = (path: string) => `url("${image(path).src}")`;
+---
+
+<section
+  class="final"
+  style={{ '--texture': mask(images.texture), '--texture-mobile': mask(images.textureMobile) }}
+>
+  <div class="texture"></div>
+  <DrawnIcon class="burst" src={images.burst as 'final/burst.png'} data-reveal />
+  <DrawnIcon class="bolt" src={images.bolt as 'final/bolt.png'} data-reveal />
+
+  <h2 class="heading" data-reveal>
+    <span class="title">{title}</span>
+    {' '}
+    <span class="accent">{accent}</span>
+  </h2>
+
+  <div class="action" data-reveal>
+    <Button href={button.href}>{button.text}</Button>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { drawIcon, playInView } from '../../utils/icon-animations';
+
+  // Зірочка домальовується променями й пружно дихає, блискавка — контуром і ледь здригається
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const burst = document.querySelector('.final .burst')!;
+    const bolt = document.querySelector('.final .bolt')!;
+    const soft = { ease: 'sine.inOut' };
+
+    const drawBurst = drawIcon(burst, 1.4)
+      .to(burst.querySelector('g'), { scale: 0.9, rotation: 8, transformOrigin: '50% 38%', duration: 0.5, ...soft }, '+=0.1')
+      .to(burst.querySelector('g'), { scale: 1, rotation: 0, duration: 0.7, ...soft });
+    const drawBolt = drawIcon(bolt, 1.5)
+      .to(bolt.querySelector('g'), { scale: 0.93, transformOrigin: '50% 50%', duration: 0.35, ...soft }, '+=0.1')
+      .to(bolt.querySelector('g'), { scale: 1, duration: 0.55, ...soft });
+
+    const stop = [playInView(burst, drawBurst), playInView(bolt, drawBolt)];
+    return () => stop.forEach((off) => off());
+  });
+</script>
+
+<style>
+  .final {
+    position: relative;
+    height: calc(929 * var(--u));
+  }
+
+  /* Темний папір, спільний із футером */
+  .texture {
+    position: absolute;
+    top: calc(-14 * var(--u));
+    left: 0;
+    z-index: -1;
+    width: 100%;
+    height: calc(1242 * var(--u));
+    background: var(--texture) center / 100% 100% no-repeat;
+    mask-image: linear-gradient(
+      transparent calc(20 * var(--u)),
+      rgb(0 0 0 / 0.1) calc(65 * var(--u)),
+      rgb(0 0 0 / 0.22) calc(114 * var(--u)),
+      rgb(0 0 0 / 0.41) calc(164 * var(--u)),
+      rgb(0 0 0 / 0.61) calc(214 * var(--u)),
+      rgb(0 0 0 / 0.78) calc(264 * var(--u)),
+      rgb(0 0 0 / 0.92) calc(314 * var(--u)),
+      #000 calc(370 * var(--u))
+    );
+  }
+
+  .final :global(.burst),
+  .final :global(.bolt) {
+    position: absolute;
+    color: var(--color-accent);
+  }
+
+  .final :global(.burst) {
+    top: calc(228 * var(--u));
+    left: calc(142 * var(--u));
+    width: calc(207 * var(--u));
+    height: calc(184 * var(--u));
+  }
+
+  .final :global(.bolt) {
+    top: calc(607 * var(--u));
+    left: calc(1691.2 * var(--u));
+    width: calc(139 * var(--u));
+    height: calc(264 * var(--u));
+    transform: translate(-50%, -50%) rotate(30deg);
+  }
+
+  .title,
+  .accent {
+    position: absolute;
+    left: 50%;
+    background-clip: text;
+    color: transparent;
+    font-family: var(--font-heading);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-heading);
+    line-height: 1;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: pre;
+    transform: translateX(-50%);
+  }
+
+  .title {
+    top: calc(195 * var(--u));
+    background-image: var(--grain-image), var(--gradient-final);
+    background-size: var(--grain-size), auto;
+    font-size: var(--text-final);
+  }
+
+  .accent {
+    top: calc(373 * var(--u));
+    background-color: var(--color-accent);
+    background-image: var(--grain-image);
+    background-size: var(--grain-size);
+    font-size: var(--text-final-accent);
+  }
+
+  .action {
+    position: absolute;
+    top: calc(669 * var(--u));
+    left: 0;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  @media (max-width: 767.98px) {
+    .final {
+      height: calc(392 * var(--u));
+    }
+
+    .texture {
+      top: 0;
+      height: calc(718 * var(--u));
+      background-image: var(--texture-mobile);
+      mask-image: none;
+    }
+
+    .final :global(.burst) {
+      top: calc(99 * var(--u));
+      left: calc(21 * var(--u));
+      width: calc(54 * var(--u));
+      height: calc(48 * var(--u));
+    }
+
+    .final :global(.bolt) {
+      top: calc(259 * var(--u));
+      left: calc(340 * var(--u));
+      width: calc(37.4 * var(--u));
+      height: calc(70.8 * var(--u));
+    }
+
+    .title {
+      top: calc(114 * var(--u));
+      width: calc(236 * var(--u));
+      white-space: normal;
+    }
+
+    .accent {
+      top: calc(170 * var(--u));
+    }
+
+    .action {
+      top: calc(259 * var(--u));
+    }
+  }
+</style>

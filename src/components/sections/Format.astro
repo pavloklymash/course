@@ -1,0 +1,295 @@
+---
+import SectionHeading from '../SectionHeading.astro';
+import AnimatedIcon from '../AnimatedIcon.astro';
+import Button from '../Button.astro';
+import content from '../../content/format.json';
+import { image, svg } from '../../utils/assets';
+
+const { label, title, items, button, images } = content;
+const mask = (path: string) => `url("${image(path).src}")`;
+// Переноси з контенту (\n) діють лише на десктопі, на телефоні текст переноситься сам
+const lines = (text: string) => text.split('\n').map((line, i, all) => ({ line, last: i === all.length - 1, space: line.endsWith('-') ? '' : ' ' }));
+const icon = (name: string) => images[name as 'plane'] as 'format/plane.png';
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section
+  class="format"
+  id="format"
+  style={{
+    '--texture-mobile': mask(images.textureMobile),
+    '--texture': mask(images.texture), // без повторного стиснення, інакше зникає зернистість
+    '--line': `url("${svg(images.line)}")`,
+  }}
+>
+  <div class="texture"></div>
+  <SectionHeading label={label} title={title} />
+
+  <ol class="items" data-reveal-group>
+    {items.map((item, i) => (
+      <li class="item">
+        <span class="index" aria-hidden="true">{pad(i + 1)} |</span>
+        <h3 class="title">{item.title}</h3>
+        <p class="text">{item.text.map((part) => {
+          const text = lines(part.text).map(({ line, last, space }) => <Fragment>{line}{!last && <Fragment>{space}<br class="desktop" /></Fragment>}</Fragment>);
+          return part.bold ? <strong>{text}</strong> : text;
+        })}</p>
+        {item.icon && <AnimatedIcon class={`icon desktop ${item.icon}`} src={icon(item.icon)} />}
+        {item.iconMobile && <AnimatedIcon class={`icon mobile ${item.iconMobile}`} src={icon(item.iconMobile)} />}
+      </li>
+    ))}
+  </ol>
+
+  <div class="action" data-reveal>
+    <Button href={button.href}>{button.text}</Button>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { animateInTurn } from '../../utils/icon-animations';
+
+  // Літачок → гучномовець → палець угору, з кроком 2 секунди, поки блок видно
+  gsap.matchMedia().add({ mobile: '(max-width: 767.98px) and (prefers-reduced-motion: no-preference)', desktop: '(min-width: 768px) and (prefers-reduced-motion: no-preference)' }, ({ conditions }) => {
+    const list = document.querySelector<HTMLElement>('.format .items')!;
+    const icons = animateInTurn([...list.querySelectorAll<HTMLElement>(`.icon.${conditions!.mobile ? 'mobile' : 'desktop'}`)]);
+    const observer = new IntersectionObserver(([entry]) => (entry.isIntersecting ? icons.start() : icons.stop()));
+    observer.observe(list);
+    return () => observer.disconnect();
+  });
+</script>
+
+<style>
+  .format {
+    position: relative;
+    height: calc(1369 * var(--u));
+  }
+
+  /* Темний фон, спільний із двома наступними блоками: заходить під них і плавно зникає */
+  .texture {
+    position: absolute;
+    top: calc(-206.5 * var(--u));
+    left: 0;
+    z-index: -1;
+    width: 100%;
+    height: calc(2880 * var(--u));
+    background: var(--texture) center / 100% 100% no-repeat;
+    mask-image: linear-gradient(
+      transparent calc(20 * var(--u)),
+      rgb(0 0 0 / 0.1) calc(80 * var(--u)),
+      rgb(0 0 0 / 0.24) calc(130 * var(--u)),
+      rgb(0 0 0 / 0.43) calc(180 * var(--u)),
+      rgb(0 0 0 / 0.77) calc(270 * var(--u)),
+      #000 calc(380 * var(--u)),
+      #000 calc(2540 * var(--u)),
+      rgb(0 0 0 / 0.75) calc(2620 * var(--u)),
+      rgb(0 0 0 / 0.45) calc(2690 * var(--u)),
+      rgb(0 0 0 / 0.15) calc(2770 * var(--u)),
+      transparent calc(2850 * var(--u))
+    );
+  }
+
+  .items {
+    position: absolute;
+    top: calc(247.5 * var(--u));
+    left: calc(75 * var(--u));
+    display: grid;
+    grid-template-columns: calc(933 * var(--u)) calc(840 * var(--u));
+    grid-auto-rows: calc(276 * var(--u));
+    list-style: none;
+  }
+
+  .item {
+    position: relative;
+    padding-left: calc(147 * var(--u));
+  }
+
+  .item:nth-child(even) {
+    padding-left: calc(142 * var(--u));
+  }
+
+  .index {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: var(--color-accent);
+    font-family: var(--font-accent);
+    font-size: var(--text-format-index);
+    line-height: 0.6966;
+    white-space: nowrap;
+  }
+
+  .title {
+    padding-top: calc(28 * var(--u));
+    color: var(--color-heading);
+    font-family: var(--font-heading);
+    font-size: var(--text-format-title);
+    font-weight: var(--weight-bold);
+    line-height: calc(51 * var(--u));
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .text {
+    margin-top: calc(20 * var(--u));
+    color: var(--color-text);
+    font-size: var(--text-body);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-body);
+    white-space: nowrap;
+  }
+
+  .text strong {
+    font-weight: var(--weight-extrabold);
+  }
+
+  .item::after {
+    content: '';
+    position: absolute;
+    top: calc(232.5 * var(--u));
+    left: calc(-5 * var(--u));
+    width: calc(848 * var(--u));
+    height: calc(3 * var(--u));
+    background: var(--color-accent);
+    mask: var(--line) center / 100% 100% no-repeat;
+    opacity: 0.92;
+    transform: rotate(180deg);
+  }
+
+  .item:nth-child(even)::after {
+    left: calc(-10 * var(--u));
+  }
+
+  .items :global(.icon) {
+    --icon-color: var(--color-accent);
+    position: absolute;
+    transform: translate(-50%, -50%) rotate(var(--angle, 0deg));
+  }
+
+  .items :global(.mobile) {
+    display: none;
+  }
+
+  .items :global(.plane) {
+    top: calc(62.5 * var(--u));
+    left: calc(737 * var(--u));
+    width: calc(114 * var(--u));
+    height: calc(79 * var(--u));
+    opacity: 0.85;
+  }
+
+  .items :global(.megaphone) {
+    --angle: -34.56deg;
+    top: calc(54.3 * var(--u));
+    left: calc(763.5 * var(--u));
+    width: calc(108.6 * var(--u));
+    height: calc(89.3 * var(--u));
+  }
+
+  .items :global(.thumb) {
+    --angle: 10.26deg;
+    top: calc(68.5 * var(--u));
+    left: calc(752.5 * var(--u));
+    width: calc(78.6 * var(--u));
+    height: calc(88.4 * var(--u));
+  }
+
+  .action {
+    position: absolute;
+    top: calc(1110.5 * var(--u));
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  @media (max-width: 767.98px) {
+    .format {
+      height: auto;
+      padding-bottom: calc(87 * var(--u));
+    }
+
+    .texture {
+      top: calc(-126 * var(--u));
+      height: calc(2550 * var(--u));
+      background-image: var(--texture-mobile);
+      mask-image: none;
+    }
+
+    .items {
+      position: static;
+      display: block;
+      padding: calc(14.5 * var(--u)) calc(23 * var(--u)) 0;
+    }
+
+    .item,
+    .item:nth-child(even) {
+      margin-bottom: calc(16 * var(--u));
+      padding: 0 0 calc(25 * var(--u));
+    }
+
+    .index {
+      right: auto;
+      left: calc(1.5 * var(--u));
+      font-size: calc(42 * var(--u));
+      top: calc(24 * var(--u));
+    }
+
+    .title {
+      padding: calc(29 * var(--u)) 0 0 calc(64 * var(--u));
+      line-height: var(--leading-h3);
+      white-space: normal;
+    }
+
+    .text {
+      margin-top: calc(24 * var(--u));
+      white-space: normal;
+      margin-right: calc(3 * var(--u));
+      font-weight: var(--weight-medium);
+    }
+
+    .desktop,
+    .items :global(.desktop) {
+      display: none;
+    }
+
+    .items :global(.mobile) {
+      display: block;
+    }
+
+    .item::after,
+    .item:nth-child(even)::after {
+      top: auto;
+      bottom: calc(-1 * var(--u));
+      left: 0;
+      width: calc(329 * var(--u));
+      height: calc(2 * var(--u));
+    }
+
+    .items :global(.plane) {
+      top: calc(58 * var(--u));
+      left: calc(292 * var(--u));
+      width: calc(62 * var(--u));
+      height: calc(43 * var(--u));
+    }
+
+    .items :global(.megaphone) {
+      top: calc(34.5 * var(--u));
+      left: calc(283.5 * var(--u));
+      width: calc(56 * var(--u));
+      height: calc(46 * var(--u));
+    }
+
+    .items :global(.thumb) {
+      top: calc(42.5 * var(--u));
+      left: calc(298 * var(--u));
+      width: calc(52.3 * var(--u));
+      height: calc(58.8 * var(--u));
+    }
+
+    .action {
+      position: static;
+      margin-top: calc(39 * var(--u));
+      text-align: center;
+      transform: none;
+    }
+  }
+</style>

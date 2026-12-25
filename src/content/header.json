@@ -1,0 +1,59 @@
+{
+  "logo": {
+    "href": "/",
+    "image": "common/logo.svg",
+    "alt": "Klymash Study"
+  },
+  "navLabel": "Основное меню",
+  "nav": [
+    {
+      "text": "О наставничестве",
+      "href": "#mentorship"
+    },
+    {
+      "text": "Обо мне",
+      "href": "#about"
+    },
+    {
+      "text": "Проекты",
+      "href": "#projects"
+    },
+    {
+      "text": "Программа",
+      "href": "#program"
+    },
+    {
+      "text": "Тарифы",
+      "href": "#pricing"
+    },
+    {
+      "text": "FAQ",
+      "href": "#faq"
+    }
+  ],
+  "contacts": {
+    "label": "Контакты:",
+    "links": [
+      {
+        "name": "Telegram",
+        "href": "https://t.me/pavlo_klymash",
+        "icon": "common/telegram.svg",
+        "iconWidth": 22
+      },
+      {
+        "name": "Instagram",
+        "href": "https://www.instagram.com/pavlo.klymash/",
+        "icon": "common/instagram.svg",
+        "iconWidth": 21
+      }
+    ]
+  },
+  "menu": {
+    "open": "Открыть меню",
+    "close": "Закрыть меню",
+    "burger": "common/burger.svg",
+    "cross": "common/close.png",
+    "line": "common/brush-line.svg",
+    "paper": "common/menu-paper.webp"
+  }
+}

@@ -1,0 +1,176 @@
+/*
+  Значення з Figma: UI Kit + макети Mobile (375) і Final (1920).
+  :root — мобільні значення (до 768px), макет 375 масштабується під ширину екрана.
+  @media (min-width: 768px) — макет 1920, який пропорційно масштабується під ширину екрана.
+*/
+:root {
+  /* 1px макета: мобільного (375) або, від 768px, десктопного (1920). Усі розміри: calc(N * var(--u)) */
+  --u: calc(100vw / 375);
+
+  /* Кольори. У дужках — назва змінної у Figma */
+  --color-bg: #0e0e0e;
+  --color-accent: #ffdd00;          /* Accent Color */
+  --color-accent-hover: #ffb200;    /* кнопка при наведенні */
+  --color-heading: #ffffff;         /* Standart Text Color */
+  --color-text: #cfcfcf;            /* H2 Color */
+  --color-text-on-light: #3b3b3b;   /* H3 */
+  --color-text-on-accent: #2d2600;  /* H5 */
+  --color-button-text: #131313;
+  --color-gray: #5a5a5a;            /* H4 */
+  --color-light: #e7e7e7;           /* H6 */
+  --color-accent-dark: #786709;     /* приглушений текст на жовтому */
+  --color-border: #b6b6b6;          /* рамка тарифу */
+  --color-muted: #898989;           /* стара ціна */
+  --color-index: #a9a9a9;           /* номери у списках */
+  --color-placeholder: #a1a1a1;
+  --color-error: #ff5656;           /* Erroe */
+  --color-overlay: rgb(14 14 14 / 0.72); /* затемнення сторінки під формою */
+
+  --gradient-h1: linear-gradient(146deg, #ffffff 47.8%, #999999 99.8%);
+  --gradient-h2: linear-gradient(103deg, #ffffff 0%, #999999 99.8%);
+  --gradient-final: linear-gradient(99.4deg, #ffffff 2.8%, #d3d3d3 97.9%);
+
+  /* Зернистість великих заголовків: шар поверх градієнта, 1 піксель зерна = 1 піксель екрана */
+  --grain-size: 256px;
+  --grain-image: url('../assets/common/grain.png');
+  --grain: var(--grain-image) 0 0 / var(--grain-size) repeat;
+
+  /* Шрифти */
+  --font-heading: 'Bebas Neue Pro', 'Arial Narrow', sans-serif;
+  --font-body: 'Manrope Variable', Arial, sans-serif;
+  --font-accent: 'Deviantly Brush', cursive; /* лише латиниця й цифри */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+
+  /* Розміри тексту. У дужках — назва стилю у Figma */
+  --text-h1: calc(64 * var(--u)); /* H1 */
+  --text-h2: calc(42 * var(--u)); /* H2 */
+  --text-h3: calc(32 * var(--u)); /* H3 */
+  --text-h3-small: calc(32 * var(--u)); /* H3/4 */
+  --text-h4: calc(24 * var(--u)); /* H4 description */
+  --text-number: calc(60 * var(--u)); /* Numbers */
+  --text-price: calc(40 * var(--u)); /* Price */
+  --text-plan: calc(32 * var(--u)); /* Name of Plans */
+  --text-faq: calc(24 * var(--u)); /* FAQ */
+  --text-final: calc(24 * var(--u)); /* фраза перед футером */
+  --text-final-accent: calc(32 * var(--u)); /* її жовта частина */
+  --text-accent: calc(56 * var(--u)); /* підпис над заголовком */
+  --text-accent-small: calc(50 * var(--u)); /* малі рукописні написи */
+  --text-index: calc(32 * var(--u)); /* номери у списках */
+  --text-body: calc(16 * var(--u)); /* Description */
+  --text-plan-body: calc(14 * var(--u)); /* Tarif description */
+  --text-button: calc(18 * var(--u)); /* Button */
+  --text-menu: calc(16 * var(--u));                                                 /* Menu, Footer */
+  --text-small: calc(14 * var(--u));
+  --text-name: calc(16 * var(--u)); /* ім'я наставника */
+  --text-caption: calc(16 * var(--u)); /* підписи під цифрами */
+  --text-tags: calc(14 * var(--u)); /* напис біля фото */
+  --text-format-title: calc(24 * var(--u)); /* Format Title */
+  --text-format-index: calc(56 * var(--u)); /* номери у «Формат обучения» */
+  --text-module-index: calc(36 * var(--u)); /* номери модулів програми */
+  --text-lesson-index: calc(22 * var(--u)); /* номери уроків */
+  --text-plan-index: calc(32 * var(--u)); /* номери тарифів */
+  --text-plan-note: calc(14 * var(--u)); /* підпункти в тарифі */
+  --text-old-price: calc(24 * var(--u)); /* стара ціна */
+  --text-form-title: calc(32 * var(--u)); /* заголовок форми */
+  --text-form: calc(14 * var(--u)); /* текст і назви полів форми */
+  --text-form-input: calc(16 * var(--u)); /* поля форми: від 16px iPhone не наближає сторінку */
+  --text-form-note: calc(12 * var(--u)); /* помилки у формі */
+  --text-subtitle: calc(20 * var(--u)); /* рядок під заголовком програми */
+
+  /* Висота рядка */
+  --leading-h1: 1;
+  --leading-heading: 0.95;
+  --leading-h3: 1.1; /* H3/100 */
+  --leading-h4: 1.05;
+  --leading-name: 1.2;
+  --leading-note: 1.4167; /* 24 / 34 */
+  --leading-body: 1.3125; /* 21 / 16 */
+  --leading-menu: calc(30 * var(--u));
+
+  --tracking-heading: -0.02em;
+
+  /* Відступи. У Figma змінних немає — виміряно за макетами */
+  --space-page: calc(22 * var(--u)); /* поля сторінки */
+  --space-section: calc(96 * var(--u)); /* між секціями */
+  --space-heading: calc(40 * var(--u)); /* заголовок → контент */
+  --space-subheading: calc(24 * var(--u));                                          /* заголовок → підзаголовок */
+  --space-card-title: calc(34 * var(--u)); /* назва → текст у картці */
+  --space-list: calc(12 * var(--u)); /* між пунктами списку */
+
+  /* Скруглення */
+  --radius-card: calc(34 * var(--u));
+  --radius-input: calc(36 * var(--u));
+  --radius-icon: calc(14 * var(--u));
+  --radius-work: calc(7 * var(--u)); /* обкладинки робіт */
+}
+
+@media (min-width: 768px) {
+  :root {
+    --u: calc(100vw / 1920);
+    --grain-size: calc(256 * var(--u));
+    --text-h1: calc(230 * var(--u));
+    --text-h2: calc(100 * var(--u));
+    --text-h3: calc(60 * var(--u));
+    --text-h3-small: calc(50 * var(--u));
+    --text-h4: calc(47 * var(--u));
+    --text-number: calc(100 * var(--u));
+    --text-price: calc(70 * var(--u));
+    --text-plan: calc(52 * var(--u));
+    --text-faq: calc(42 * var(--u));
+    --text-final: calc(80 * var(--u));
+    --text-final-accent: calc(120 * var(--u));
+    --text-accent: calc(120 * var(--u));
+    --text-accent-small: calc(80 * var(--u));
+    --text-index: calc(42 * var(--u));
+    --text-body: calc(24 * var(--u));
+    --text-plan-body: calc(24 * var(--u));
+    --text-button: calc(28 * var(--u));
+    --text-menu: calc(16 * var(--u));
+    --text-small: calc(14 * var(--u));
+    --text-name: calc(32 * var(--u));
+    --text-caption: calc(22 * var(--u));
+    --text-tags: calc(18 * var(--u));
+    --text-format-title: calc(45 * var(--u));
+    --text-format-index: calc(100 * var(--u));
+    --text-module-index: calc(70 * var(--u));
+    --text-lesson-index: calc(35 * var(--u));
+    --text-plan-index: calc(50 * var(--u));
+    --text-plan-note: calc(20 * var(--u));
+    --text-old-price: calc(36 * var(--u));
+    --text-form-title: calc(50 * var(--u));
+    --text-form: calc(20 * var(--u));
+    --text-form-input: calc(22 * var(--u));
+    --text-form-note: calc(16 * var(--u));
+    --text-subtitle: calc(32 * var(--u));
+    --leading-body: 1.3;
+    --leading-menu: calc(30 * var(--u));
+    --space-page: calc(70 * var(--u));
+    --space-section: calc(180 * var(--u));
+    --space-heading: calc(80 * var(--u));
+    --space-subheading: calc(24 * var(--u));
+    --space-card-title: calc(40 * var(--u));
+    --space-list: calc(22 * var(--u));
+    --radius-card: calc(34 * var(--u));
+    --radius-input: calc(36 * var(--u));
+    --radius-icon: calc(14 * var(--u));
+    --radius-work: calc(7 * var(--u));
+  }
+}
+
+/* Retina */
+@media (min-resolution: 1.5dppx) {
+  :root {
+    --grain-size: 128px;
+  }
+}
+
+@media (min-width: 768px) and (min-resolution: 1.5dppx) {
+  :root {
+    --grain-size: calc(128 * var(--u));
+  }
+}

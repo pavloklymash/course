@@ -1,0 +1,52 @@
+---
+// Посилання на соцмережі — у шапці й футері
+import content from '../content/header.json';
+import { svg } from '../utils/assets';
+
+const { contacts } = content;
+const shape = `url("${svg('common/icon-shape.svg')}")`;
+---
+
+<div class="contacts">
+  <span>{contacts.label}</span>
+  {
+    contacts.links.map((link) => (
+      <a class="social" href={link.href} aria-label={link.name} style={{ '--shape': shape }}>
+        <img src={svg(link.icon)} alt="" style={{ width: `calc(${link.iconWidth} * var(--social-scale, 1) * var(--u))` }} />
+      </a>
+    ))
+  }
+</div>
+
+<style>
+  .contacts {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--u));
+    margin-left: auto;
+  }
+
+  .social {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    width: calc(42 * var(--social-scale, 1) * var(--u));
+    height: calc(42 * var(--social-scale, 1) * var(--u));
+  }
+
+  .social::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-accent);
+    mask: var(--shape) center / 100% 100% no-repeat;
+    transition: background-color 0.2s;
+  }
+
+  .social:hover::before,
+  .social:focus-visible::before {
+    background: var(--color-accent-hover);
+  }
+</style>

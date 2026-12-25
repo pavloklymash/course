@@ -1,0 +1,63 @@
+---
+interface Props {
+  reveal?: boolean; // false — без появи при скролі
+  label: string;
+  title: string;
+}
+
+const { label, title, reveal = true } = Astro.props;
+// {br} у контенті — перенос лише на телефоні
+const parts = title.split('{br}');
+---
+
+<div class="heading" data-reveal={reveal || undefined}>
+  <p class="label">{label}</p>
+  <h2 class="title">{parts.map((part, i) => <>{i > 0 && <br class="mobile" />}{part}</>)}</h2>
+</div>
+
+<style>
+  .heading {
+    text-align: center;
+  }
+
+  .label {
+    /* літери рукописного шрифту зміщені вліво від центру рядка */
+    padding-left: 0.284em;
+    color: var(--color-accent);
+    font-family: var(--font-accent);
+    font-size: var(--text-accent);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-heading);
+  }
+
+  .title {
+    width: fit-content;
+    /* запас зверху, щоб градієнт не обрізав «Й» */
+    margin: -0.1em auto 0;
+    padding-top: 0.1em;
+    background: var(--grain), var(--gradient-h2);
+    background-clip: text;
+    color: transparent;
+    font-family: var(--font-heading);
+    font-size: var(--text-h2);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-heading);
+    text-transform: uppercase;
+    /* перенос рядка в контенті — \n */
+    white-space: pre-line;
+  }
+
+  @media (min-width: 768px) {
+    .mobile {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .heading {
+      position: relative;
+      top: calc(2 * var(--u));
+    }
+  }
+</style>

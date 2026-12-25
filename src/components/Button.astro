@@ -1,0 +1,83 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { svg } from '../utils/assets';
+
+// з href — посилання, без нього — кнопка форми
+interface Props extends Omit<HTMLAttributes<'a'>, 'class' | 'type'> {
+  href?: string;
+  type?: 'button' | 'submit';
+  wide?: boolean; // широка — у картках тарифів і формі
+  dark?: boolean; // чорна, при наведенні біла — на жовтому папері
+}
+
+const { href, wide = false, dark = false, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+const shape = `url("${svg(wide ? 'common/button-shape-wide.svg' : 'common/button-shape.svg')}")`;
+---
+
+<Tag class:list={['button', { wide, dark }]} href={href} style={{ '--shape': shape }} {...rest}><slot /></Tag>
+
+<style>
+  /* Пропорції з UI-кіту: 341.5 × 97.7 при тексті 28px */
+  .button {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 12.195em;
+    height: 3.489em;
+    border: 0;
+    background: none;
+    color: var(--color-button-text);
+    font-family: var(--font-heading);
+    font-size: var(--text-button);
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  /* 489 × 97.7 */
+  .wide {
+    width: 17.464em;
+  }
+
+  .button::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--button-color, var(--color-accent));
+    mask: var(--shape) center / 100% 100% no-repeat;
+    transition: background-color 0.2s;
+  }
+
+  .button:hover::before,
+  .button:focus-visible::before {
+    background: var(--button-hover, var(--color-accent-hover));
+  }
+
+  .dark {
+    --button-color: var(--color-button-text);
+    --button-hover: var(--color-light);
+    color: var(--color-heading);
+  }
+
+  .dark:hover,
+  .dark:focus-visible {
+    color: var(--color-button-text);
+  }
+
+  @media (max-width: 767.98px) {
+    .button {
+      width: 11.26em;
+      height: 3.27em;
+    }
+
+    .wide {
+      width: 17.464em;
+    }
+  }
+</style>

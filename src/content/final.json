@@ -1,0 +1,11 @@
+{
+  "title": "Я уже прошел этот\nпуть самостоятельно",
+  "accent": "Теперь хочу помочь тебе\nпройти его вместе со мной",
+  "button": { "text": "Стать участником", "href": "#pricing" },
+  "images": {
+    "texture": "common/dark-texture-4.webp",
+    "textureMobile": "common/mobile-texture-4.webp",
+    "burst": "final/burst.png",
+    "bolt": "final/bolt.png"
+  }
+}

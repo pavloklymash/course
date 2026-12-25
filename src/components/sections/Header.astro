@@ -1,0 +1,239 @@
+---
+import Contacts from '../Contacts.astro';
+import content from '../../content/header.json';
+import { image, svg } from '../../utils/assets';
+
+const { logo, nav, navLabel, menu } = content;
+---
+
+<header class="header">
+  <a class="logo" href={logo.href}>
+    <img class="logo-image" src={svg(logo.image)} alt={logo.alt} width="114" height="42" />
+  </a>
+
+  <nav class="nav" aria-label={navLabel}>
+    {nav.map((item) => <a class="link" href={item.href}>{item.text}</a>)}
+  </nav>
+
+  <Contacts />
+
+  <button
+    class="burger"
+    type="button"
+    aria-label={menu.open}
+    aria-haspopup="dialog"
+    style={{ '--burger': `url("${svg(menu.burger)}")` }}
+  >
+  </button>
+</header>
+
+<!-- Меню для екранів до 768px -->
+<dialog
+  class="menu"
+  aria-label={navLabel}
+  style={{
+    '--paper': `url("${image(menu.paper).src}")`,
+    '--cross': `url("${image(menu.cross).src}")`,
+    '--line': `url("${svg(menu.line)}")`,
+  }}
+>
+  <div class="menu-top">
+    <a class="logo" href={logo.href}>
+      <img class="logo-image" src={svg(logo.image)} alt={logo.alt} width="114" height="42" loading="lazy" />
+    </a>
+    <button class="menu-close" type="button" aria-label={menu.close}></button>
+  </div>
+  <nav class="menu-nav">
+    {nav.map((item) => <a class="menu-link" href={item.href}>{item.text}</a>)}
+  </nav>
+  <Contacts />
+</dialog>
+
+<script>
+  import { gsap } from 'gsap';
+
+  const menu = document.querySelector<HTMLDialogElement>('.menu')!;
+  const burger = document.querySelector<HTMLElement>('.header .burger')!;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  burger.addEventListener('click', () => {
+    menu.showModal();
+    if (reduced.matches) return;
+    gsap.fromTo(menu, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out', overwrite: true });
+    gsap.fromTo(
+      menu.querySelectorAll('.menu-link, .contacts'),
+      { opacity: 0, yPercent: 40 },
+      { opacity: 1, yPercent: 0, duration: 0.5, ease: 'power2.out', stagger: 0.05, delay: 0.05, overwrite: true },
+    );
+  });
+
+  menu.querySelector('.menu-close')!.addEventListener('click', () => {
+    if (reduced.matches) return menu.close();
+    gsap.to(menu, { opacity: 0, duration: 0.2, ease: 'power1.in', overwrite: true, onComplete: () => menu.close() });
+  });
+  // Перехід до блоку: меню закривається одразу, інакше сторінка під ним не прокрутиться
+  menu.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => menu.close()));
+  window.matchMedia('(min-width: 768px)').addEventListener('change', () => menu.close());
+</script>
+
+<style>
+  .header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: calc(114 * var(--u));
+    padding-inline: var(--space-page);
+    color: var(--color-heading);
+    font-size: var(--text-menu);
+    line-height: var(--leading-menu);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .logo {
+    flex-shrink: 0;
+  }
+
+  .logo-image {
+    width: calc(114 * var(--u));
+    height: auto;
+  }
+
+  .nav {
+    display: flex;
+    flex: 1;
+    justify-content: space-between;
+    max-width: calc(1040 * var(--u));
+    margin-inline: calc(109 * var(--u));
+  }
+
+  .link {
+    transition: color 0.2s;
+  }
+
+  .link:hover,
+  .link:focus-visible {
+    color: var(--color-accent);
+  }
+
+  .burger,
+  .menu:not([open]) {
+    display: none;
+  }
+
+  @media (max-width: 767.98px) {
+    .header {
+      height: calc(71 * var(--u));
+      justify-content: space-between;
+    }
+
+    .header .nav,
+    .header :global(.contacts) {
+      display: none;
+    }
+
+    .logo-image {
+      width: calc(74 * var(--u));
+    }
+
+    .burger,
+    .menu-close {
+      position: relative;
+      display: block;
+      flex-shrink: 0;
+      width: calc(62 * var(--u));
+      height: calc(48 * var(--u));
+      margin-right: calc(-11 * var(--u));
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    .burger::before,
+    .menu-close::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: calc(38.2 * var(--u));
+      height: calc(22 * var(--u));
+      background: var(--color-accent);
+      mask: var(--burger) center / 100% 100% no-repeat;
+      transform: translate(-50%, -50%);
+    }
+
+    .menu-close::before {
+      width: calc(28 * var(--u));
+      height: calc(30 * var(--u));
+      mask: var(--cross) center / 100% 100% no-repeat;
+    }
+
+    .menu {
+      width: 100%;
+      max-width: none;
+      height: 100dvh;
+      max-height: none;
+      padding: 0 var(--space-page) calc(28 * var(--u));
+      border: 0;
+      background: var(--color-bg) var(--paper) center / cover;
+      color: var(--color-heading);
+      font-size: var(--text-menu);
+      line-height: var(--leading-menu);
+      text-transform: uppercase;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .menu[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    :global(html:has(.menu[open])) {
+      overflow: hidden;
+    }
+
+    .menu-top {
+      position: relative;
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: space-between;
+      height: calc(76 * var(--u));
+      padding-bottom: calc(5 * var(--u));
+    }
+
+    .menu-top::after {
+      content: '';
+      position: absolute;
+      bottom: calc(-3 * var(--u));
+      left: calc(1 * var(--u));
+      width: calc(329 * var(--u));
+      height: calc(4 * var(--u));
+      background: var(--color-accent);
+      mask: var(--line) center / 100% 100% no-repeat;
+    }
+
+    .menu-nav {
+      display: grid;
+      gap: calc(26 * var(--u));
+      margin-block: calc(37 * var(--u));
+      font-size: var(--text-h4);
+    }
+
+    .menu :global(.contacts) {
+      --social-scale: 1.31;
+      flex-wrap: wrap;
+      gap: calc(8 * var(--u)) calc(23 * var(--u));
+      margin: auto 0 0;
+    }
+
+    .menu :global(.contacts span) {
+      width: 100%;
+    }
+  }
+</style>
