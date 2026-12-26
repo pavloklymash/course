@@ -48,9 +48,26 @@ const style = {
     transition: background-color 0.2s;
   }
 
-  .arrow:hover::before,
   .arrow:focus-visible::before {
     background: var(--color-accent-hover);
+  }
+
+  @media (hover: hover) {
+    .arrow:hover::before {
+      background: var(--color-accent-hover);
+    }
+  }
+
+  /* Сенсорний екран: колір з'являється на натискання і плавно зникає (:hover там лишався б після дотику) */
+  @media (hover: none) {
+    .arrow::before {
+      transition-duration: 0.5s;
+    }
+
+    .arrow:active::before {
+      background: var(--color-accent-hover);
+      transition-duration: 0s;
+    }
   }
 
   .arrow::after {
