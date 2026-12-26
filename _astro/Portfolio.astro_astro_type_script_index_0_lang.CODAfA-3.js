@@ -1,0 +1,28 @@
+import{t as e}from"./gsap.B-kaMygS.js";var t={width:1920,radius:1e3,camera:1060,slideWidth:655,slideHeight:500,gap:36,corner:7,side:1},n={width:375,radius:450,camera:476,slideWidth:286,slideHeight:224,gap:15,corner:2.6,side:1},r=64,i=`#version 300 es
+precision highp float;
+in vec2 corner;
+uniform float center, scale, canvasHeight, width, radius, camera;
+uniform vec2 slide;
+out vec2 uv;
+void main() {
+  uv = corner;
+  float angle = (center + (corner.x - 0.5) * slide.x * scale) / radius;
+  float depth = camera - radius * (1.0 - cos(angle));
+  float w = depth / camera;
+  gl_Position = vec4(
+    radius * sin(angle) * 2.0 / width,
+    (0.5 - corner.y) * slide.y * scale * 2.0 / canvasHeight,
+    0.0, w);
+}`,a=`#version 300 es
+precision highp float;
+in vec2 uv;
+uniform sampler2D picture;
+uniform vec2 slide;
+uniform float radiusOfCorner;
+out vec4 color;
+void main() {
+  vec2 p = abs(uv - 0.5) * slide - slide * 0.5 + radiusOfCorner;
+  float edge = length(max(p, 0.0)) + min(max(p.x, p.y), 0.0) - radiusOfCorner;
+  float alpha = clamp(-edge / max(fwidth(edge), 0.0001), 0.0, 1.0);
+  color = vec4(texture(picture, uv).rgb * alpha, alpha);
+}`,o=document.querySelector(`.portfolio`),s=o.querySelector(`canvas`),c=[...o.querySelectorAll(`.slide`)],l=[...o.querySelectorAll(`.caption`)],u=l.map(e=>e.querySelectorAll(`.line`)),d=window.matchMedia(`(prefers-reduced-motion: reduce)`),f=Number(o.dataset.start),p={position:f};function m(){o.classList.remove(`curved`),o.classList.add(`flat`)}async function h(){c.forEach(e=>e.loading=`eager`),await Promise.all(c.map(e=>e.decode()));let h=function(e,o){let s=e.getContext(`webgl2`,{alpha:!0,premultipliedAlpha:!0});if(!s)return null;let c=s.createProgram();for(let[e,t]of[[s.VERTEX_SHADER,i],[s.FRAGMENT_SHADER,a]]){let n=s.createShader(e);s.shaderSource(n,t),s.compileShader(n),s.attachShader(c,n)}if(s.linkProgram(c),!s.getProgramParameter(c,s.LINK_STATUS))return null;s.useProgram(c);let l=new Float32Array(260);for(let e=0;e<=r;e++)l.set([e/r,0,e/r,1],e*4);s.bindBuffer(s.ARRAY_BUFFER,s.createBuffer()),s.bufferData(s.ARRAY_BUFFER,l,s.STATIC_DRAW);let u=s.getAttribLocation(c,`corner`);s.enableVertexAttribArray(u),s.vertexAttribPointer(u,2,s.FLOAT,!1,0,0);let d=s.getExtension(`EXT_texture_filter_anisotropic`),f=o.map(e=>{let t=s.createTexture();return s.bindTexture(s.TEXTURE_2D,t),s.texImage2D(s.TEXTURE_2D,0,s.RGBA,s.RGBA,s.UNSIGNED_BYTE,e),s.generateMipmap(s.TEXTURE_2D),s.texParameteri(s.TEXTURE_2D,s.TEXTURE_MIN_FILTER,s.LINEAR_MIPMAP_LINEAR),s.texParameteri(s.TEXTURE_2D,s.TEXTURE_WRAP_S,s.CLAMP_TO_EDGE),s.texParameteri(s.TEXTURE_2D,s.TEXTURE_WRAP_T,s.CLAMP_TO_EDGE),d&&s.texParameterf(s.TEXTURE_2D,d.TEXTURE_MAX_ANISOTROPY_EXT,4),t}),p=e=>s.getUniformLocation(c,e),m=p(`center`),h=p(`scale`);s.enable(s.BLEND),s.blendFunc(s.ONE,s.ONE_MINUS_SRC_ALPHA);let g=0,_=t;function v(e){let t=_.slideWidth*(1+_.side)/2+_.gap,n=_.slideWidth*_.side+_.gap,r=Math.abs(e);return Math.sign(e)*(Math.min(r,1)*t+Math.max(r-1,0)*n)}function y(e=g){g=e,s.clear(s.COLOR_BUFFER_BIT);let t=Math.round(g);for(let e=t-2;e<=t+2;e++){let t=v(e-g);Math.abs(t)-_.slideWidth/2>_.width*.6||(s.bindTexture(s.TEXTURE_2D,f[(e%o.length+o.length)%o.length]),s.uniform1f(m,t),s.uniform1f(h,1-Math.min(Math.abs(e-g),1)*(1-_.side)),s.drawArrays(s.TRIANGLE_STRIP,0,130))}}return new ResizeObserver(()=>{let r=Math.min(window.devicePixelRatio,2);e.width=Math.round(e.clientWidth*r),e.height=Math.round(e.clientHeight*r),s.viewport(0,0,e.width,e.height),_=window.innerWidth<768?n:t,s.uniform1f(p(`width`),_.width),s.uniform1f(p(`radius`),_.radius),s.uniform1f(p(`camera`),_.camera),s.uniform1f(p(`radiusOfCorner`),_.corner),s.uniform2f(p(`slide`),_.slideWidth,_.slideHeight),s.uniform1f(p(`canvasHeight`),e.height/e.width*_.width),y()}).observe(e),{draw:y,toSlides:t=>t/e.clientWidth*_.width/v(1)}}(s,c);if(!h)throw Error(`WebGL недоступний`);function g(t,n,r){let i=Math.sign(t-f),a=l.length;(t-f)%a&&function(t,n){let r=d.matches?0:.6;l.forEach((i,a)=>{let o=i.classList.contains(`active`);i.classList.toggle(`active`,a===t),a===t?e.fromTo(u[a],{yPercent:110*n},{yPercent:0,duration:r,delay:r*.7,stagger:.06,ease:`power3.out`,overwrite:!0}):o?e.to(u[a],{yPercent:-110*n,duration:r,stagger:.04,ease:`power3.in`,overwrite:!0}):e.set(u[a],{yPercent:110,overwrite:!0})})}((t%a+a)%a,i),f=t,e.to(p,{position:f,duration:d.matches?0:n,ease:r,overwrite:!0,onUpdate:()=>h.draw(p.position)})}h.draw(p.position),o.classList.add(`curved`),s.addEventListener(`webglcontextlost`,m),o.querySelectorAll(`.buttons button`).forEach(e=>{e.addEventListener(`click`,()=>g(f+Number(e.dataset.step),1.2,`power3.inOut`))});let _=null,v=0,y=0,b=0,x=0;s.addEventListener(`pointerdown`,t=>{_===null&&t.button===0&&(_=t.pointerId,s.setPointerCapture(_),e.killTweensOf(p),x=p.position,v=t.clientX,y=t.timeStamp,b=0,o.classList.add(`dragging`))}),s.addEventListener(`pointermove`,e=>{if(e.pointerId!==_)return;let t=-h.toSlides(e.clientX-v),n=Math.max(e.timeStamp-y,1);b=b*.6+t/n*.4,v=e.clientX,y=e.timeStamp,p.position+=t,h.draw(p.position)});let S=t=>{if(t.pointerId!==_)return;_=null,o.classList.remove(`dragging`),t.timeStamp-y>100&&(b=0);let n=p.position-x,r=p.position+e.utils.clamp(-1,1,b*250),i=Math.abs(n)>.12?Math.sign(n)*.35:0;g(Math.round(r+(b*n>=0?i:0)),.8,`power3.out`)};s.addEventListener(`pointerup`,S),s.addEventListener(`pointercancel`,S)}new IntersectionObserver((e,t)=>{e.some(e=>e.isIntersecting)&&(t.disconnect(),h().catch(m))},{rootMargin:`100% 0px`}).observe(o);
