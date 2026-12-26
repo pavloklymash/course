@@ -2,7 +2,7 @@
 import Contacts from '../Contacts.astro';
 import content from '../../content/footer.json';
 import header from '../../content/header.json';
-import { svg } from '../../utils/assets';
+import { svg, publicPath } from '../../utils/assets';
 
 const { navLabel, copyright, documents, images } = content;
 const { logo, nav } = header;
@@ -10,7 +10,7 @@ const { logo, nav } = header;
 
 <footer class="footer" style={{ '--line': `url("${svg(images.line)}")` }}>
   <div class="menu" data-reveal>
-    <a class="logo" href={logo.href}>
+    <a class="logo" href={publicPath(logo.href)}>
       <img class="logo-image" src={svg(logo.image)} alt={logo.alt} width="114" height="42" loading="lazy" />
     </a>
     <nav class="nav" aria-label={navLabel}>

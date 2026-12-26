@@ -21,3 +21,5 @@ export const image = (path: string) => find(images, path);
 // Для srcset: пробіл у шляху (назва папки проєкту) розриває адресу навпіл
 export const srcset = (path: string) => image(path).src.replaceAll(' ', '%20');
 export const svg = (path: string) => find(vectors, path);
+// Файл із public або сторінка: дописує папку, у якій лежить сайт (base)
+export const publicPath = (path: string) => import.meta.env.BASE_URL.replace(/\/$/, '') + path;

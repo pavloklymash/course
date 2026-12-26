@@ -1,7 +1,7 @@
 ---
 // Усе, що читають пошуковики, соцмережі та вкладка браузера
 import site from '../content/site.json';
-import { image } from '../utils/assets';
+import { image, publicPath } from '../utils/assets';
 import { structuredData } from '../utils/structured-data';
 
 const preview = image(site.preview.image);
@@ -36,10 +36,10 @@ const data = url && previewUrl ? JSON.stringify(structuredData(url, previewUrl))
 <meta name="twitter:title" content={site.title} />
 <meta name="twitter:description" content={site.description} />
 
-<link rel="icon" href="/favicon.ico" sizes="32x32" />
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<link rel="manifest" href="/site.webmanifest" />
+<link rel="icon" href={publicPath('/favicon.ico')} sizes="32x32" />
+<link rel="icon" href={publicPath('/favicon.svg')} type="image/svg+xml" sizes="any" />
+<link rel="apple-touch-icon" href={publicPath('/apple-touch-icon.png')} />
+<link rel="manifest" href={publicPath('/site.webmanifest')} />
 {/* чорна панель вкладок там, де браузер дозволяє (Safari, Android) */}
 <meta name="theme-color" content={site.themeColor} />
 <meta name="color-scheme" content="dark" />

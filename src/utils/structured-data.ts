@@ -18,7 +18,7 @@ export function structuredData(url: string, image: string) {
         ...organization,
         name: site.name,
         url,
-        logo: new URL('/icon-512.png', url).href,
+        logo: new URL('icon-512.png', url).href,
         founder: person,
         sameAs: header.contacts.links.map((link) => link.href),
       },

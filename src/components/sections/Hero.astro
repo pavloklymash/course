@@ -3,7 +3,7 @@ import { Image, getImage } from 'astro:assets';
 import DrawnIcon from '../DrawnIcon.astro';
 import Button from '../Button.astro';
 import content from '../../content/hero.json';
-import { image, srcset, svg } from '../../utils/assets';
+import { image, srcset, svg, publicPath } from '../../utils/assets';
 
 const { title, description, button, features, start, intro, tag, motto, images } = content;
 const screenMask = `url("${svg(images.phoneScreenMask)}")`;
@@ -29,7 +29,7 @@ const poster = await getImage({ src: image(images.phoneScreen.src) });
       <Image class="phone-frame" src={image(images.phoneFrame)} alt="" width={702} loading="eager" />
       <video
         class="phone-screen"
-        src={intro.video}
+        src={publicPath(intro.video)}
         poster={poster.src}
         aria-label={images.phoneScreen.alt}
         style={{ '--mask': screenMask }}

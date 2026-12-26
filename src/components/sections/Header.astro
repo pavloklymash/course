@@ -1,13 +1,13 @@
 ---
 import Contacts from '../Contacts.astro';
 import content from '../../content/header.json';
-import { image, svg } from '../../utils/assets';
+import { image, svg, publicPath } from '../../utils/assets';
 
 const { logo, nav, navLabel, menu } = content;
 ---
 
 <header class="header">
-  <a class="logo" href={logo.href}>
+  <a class="logo" href={publicPath(logo.href)}>
     <img class="logo-image" src={svg(logo.image)} alt={logo.alt} width="114" height="42" />
   </a>
 
@@ -38,7 +38,7 @@ const { logo, nav, navLabel, menu } = content;
   }}
 >
   <div class="menu-top">
-    <a class="logo" href={logo.href}>
+    <a class="logo" href={publicPath(logo.href)}>
       <img class="logo-image" src={svg(logo.image)} alt={logo.alt} width="114" height="42" loading="lazy" />
     </a>
     <button class="menu-close" type="button" aria-label={menu.close}></button>
