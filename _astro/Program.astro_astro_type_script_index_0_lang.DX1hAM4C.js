@@ -1,0 +1,1 @@
+import{t as e}from"./accordion.B0e5CJU2.js";e([...document.querySelectorAll(`.program .card:not(.pinned)`)].map(e=>({root:e,button:e.querySelector(`button`),body:e.querySelector(`.body`),cross:e.querySelector(`.cross`)})),{reveal:!0});
