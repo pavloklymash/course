@@ -390,6 +390,7 @@ const poster = await getImage({ src: image(images.phoneScreen.src) });
   .start-label,
   .start-date {
     position: absolute;
+    padding-inline: 0.3em; /* крайні цифри ширші за своє поле: без запасу браузер обрізає їх під час появи */
     transform: translate(-50%, -50%) rotate(-14deg);
   }
 

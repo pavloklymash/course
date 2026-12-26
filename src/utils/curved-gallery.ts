@@ -23,10 +23,10 @@ const DESKTOP: Look = {
 };
 const MOBILE: Look = {
   width: 375,
-  radius: 300,
-  camera: 318,
-  slideWidth: 276, // з урахуванням вигину займає на екрані 295
-  slideHeight: 217, // у центрі; до країв картинки виростає до 240
+  radius: 450,
+  camera: 476,
+  slideWidth: 286, // з урахуванням вигину займає на екрані 295
+  slideHeight: 224, // у центрі; до країв картинки виростає до 235
   gap: 15,
   corner: 2.6,
   side: 1,
