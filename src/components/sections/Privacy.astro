@@ -1,0 +1,149 @@
+---
+import { getImage } from 'astro:assets';
+import Button from '../Button.astro';
+import Lines from '../Lines.astro';
+import header from '../../content/header.json';
+import content from '../../content/privacy.json';
+import { image, svg, publicPath } from '../../utils/assets';
+
+const { title, updated, sections, button, images } = content;
+const { logo } = header;
+const texture = await getImage({ src: image(images.texture) });
+---
+
+<article
+  class="privacy"
+  style={{ '--texture': `url("${texture.src}")`, '--texture-mobile': `url("${image(images.textureMobile).src}")` }}
+>
+  <a class="logo" href={publicPath(logo.href)}>
+    <img class="logo-image" src={svg(logo.image)} alt={logo.alt} width="114" height="42" />
+  </a>
+
+  <h1 class="title"><Lines text={title} /></h1>
+  <p class="updated">{updated}</p>
+
+  {sections.map((section) => (
+    <section class="section">
+      <h2 class="subtitle">{section.title}</h2>
+      <p>
+        {section.text}
+        {section.link && <a class="link" href={section.link.href} target="_blank" rel="noopener">{section.link.text}</a>}
+      </p>
+    </section>
+  ))}
+
+  <div class="action">
+    <Button href={publicPath(button.href)}>{button.text}</Button>
+  </div>
+</article>
+
+<style>
+  .privacy {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    padding: calc(var(--header-height) + 60 * var(--u)) calc(410 * var(--u)) calc(120 * var(--u));
+    font-size: var(--text-body);
+    line-height: 1.5;
+  }
+
+  .privacy::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--texture) top / cover no-repeat;
+  }
+
+  /* Там само, де логотип у шапці сайту */
+  .logo {
+    position: absolute;
+    top: 0;
+    left: var(--space-page);
+    display: flex;
+    align-items: center;
+    height: var(--header-height);
+  }
+
+  .logo-image {
+    width: calc(114 * var(--u));
+    height: auto;
+  }
+
+  .title,
+  .subtitle {
+    font-family: var(--font-heading);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-heading);
+    text-transform: uppercase;
+  }
+
+  .title {
+    padding-top: 0.1em; /* щоб градієнт не обрізав «Й» */
+    background: var(--grain), var(--gradient-h2);
+    background-clip: text;
+    color: transparent;
+    font-size: var(--text-h2);
+  }
+
+  .subtitle {
+    margin-bottom: calc(14 * var(--u));
+    color: var(--color-heading);
+    font-size: var(--text-h4);
+  }
+
+  .updated {
+    margin-top: calc(16 * var(--u));
+    color: var(--color-placeholder);
+  }
+
+  .section {
+    margin-top: calc(52 * var(--u));
+  }
+
+  .link {
+    color: var(--color-accent);
+    transition: color 0.2s;
+  }
+
+  .link:hover,
+  .link:focus-visible {
+    color: var(--color-accent-hover);
+  }
+
+  .action {
+    margin-top: calc(70 * var(--u));
+  }
+
+  @media (max-width: 767.98px) {
+    .privacy {
+      padding: calc(var(--header-height) + 24 * var(--u)) var(--space-page) calc(56 * var(--u));
+    }
+
+    .privacy::before {
+      background-image: var(--texture-mobile);
+    }
+
+    .logo-image {
+      width: calc(74 * var(--u));
+    }
+
+    .subtitle {
+      margin-bottom: calc(8 * var(--u));
+    }
+
+    .updated {
+      margin-top: calc(10 * var(--u));
+    }
+
+    .section {
+      margin-top: calc(30 * var(--u));
+    }
+
+    .action {
+      margin-top: calc(40 * var(--u));
+      text-align: center;
+    }
+  }
+</style>

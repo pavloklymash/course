@@ -3,9 +3,9 @@
 import Paper from '../Paper.astro';
 import Button from '../Button.astro';
 import content from '../../content/booking.json';
-import { image, svg } from '../../utils/assets';
+import { image, svg, publicPath } from '../../utils/assets';
 
-const { title, text, close, fields, error, button, images, chat, endpoint, telegram, message } = content;
+const { title, text, close, fields, error, button, consent, images, chat, endpoint, telegram, message } = content;
 ---
 
 <dialog
@@ -54,6 +54,8 @@ const { title, text, close, fields, error, button, images, chat, endpoint, teleg
       <div class="action">
         <Button type="submit" wide>{button}</Button>
       </div>
+      {/* у новій вкладці, щоб не загубити заповнену форму */}
+      <p class="consent">{consent.text} <a href={publicPath(consent.href)} target="_blank" rel="noopener">{consent.link}</a></p>
     </form>
 
     <div class="result" tabindex="-1" hidden>
@@ -288,7 +290,11 @@ const { title, text, close, fields, error, button, images, chat, endpoint, teleg
     font-weight: var(--weight-bold);
   }
 
-  .error,
+  .error {
+    color: var(--color-error);
+    font-size: var(--text-form-note);
+    font-weight: var(--weight-medium);
+  }
 
   .box {
     position: relative;
@@ -345,6 +351,24 @@ const { title, text, close, fields, error, button, images, chat, endpoint, teleg
   .action {
     margin-top: calc(28 * var(--u));
     text-align: center;
+  }
+
+  .consent {
+    margin-top: calc(14 * var(--u));
+    color: var(--color-placeholder);
+    font-size: var(--text-form-note);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .consent a {
+    text-decoration: underline;
+    transition: color 0.2s;
+  }
+
+  .consent a:hover,
+  .consent a:focus-visible {
+    color: var(--color-accent);
   }
 
   .form {

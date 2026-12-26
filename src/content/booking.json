@@ -30,6 +30,11 @@
   ],
   "error": "Введи корректные данные",
   "button": "Забронировать место",
+  "consent": {
+    "text": "Отправляя форму, ты принимаешь",
+    "link": "политику конфиденциальности",
+    "href": "/privacy/"
+  },
   "endpoint": "/send.php",
   "telegram": "https://t.me/pavlo_klymash",
   "message": "Привет! Хочу забронировать место на наставничестве.\nТариф: {plan}\nИмя: {name}\nTelegram: {telegram}\nInstagram: {instagram}",

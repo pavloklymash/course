@@ -23,7 +23,7 @@ const { logo, nav } = header;
     <p>{copyright}</p>
     <ul class="documents">
       {/* поки документа немає (порожній href), показуємо просто текст, а не биту лінку */}
-      {documents.map((item) => <li>{item.href ? <a class="link" href={item.href}>{item.text}</a> : item.text}</li>)}
+      {documents.map((item) => <li>{item.href ? <a class="link" href={publicPath(item.href)}>{item.text}</a> : item.text}</li>)}
     </ul>
   </div>
 </footer>
