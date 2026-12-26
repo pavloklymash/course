@@ -226,7 +226,7 @@ const borders: Record<string, string> = {
     --border-color: var(--color-accent);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (min-width: 768px) {
     .dark:hover {
       --border-color: var(--color-accent);
     }
@@ -236,9 +236,7 @@ const borders: Record<string, string> = {
     }
   }
 
-  /* Білий і жовтий папір при наведенні міняються виглядом */
-  .white,
-  .yellow:hover {
+  .white {
     --title-color: var(--color-text-on-light);
     --text-color: var(--color-gray);
     --line-color: var(--color-gray);
@@ -248,8 +246,7 @@ const borders: Record<string, string> = {
     --number-opacity: 0.8;
   }
 
-  .yellow,
-  .white:hover {
+  .yellow {
     --title-color: var(--color-bg);
     --text-color: var(--color-text-on-accent);
     --line-color: var(--color-text-on-accent);
@@ -257,6 +254,33 @@ const borders: Record<string, string> = {
     --icon-color: var(--color-bg);
     --number-color: var(--color-text-on-accent);
     --number-opacity: 0.63;
+  }
+
+  /* Білий і жовтий папір при наведенні міняються виглядом. На телефоні картки кольору не змінюють */
+  @media (hover: hover) and (min-width: 768px) {
+    .yellow:hover {
+      --title-color: var(--color-text-on-light);
+      --text-color: var(--color-gray);
+      --line-color: var(--color-gray);
+      --line-opacity: 0.75;
+      --icon-color: var(--color-text-on-light);
+      --number-color: var(--color-gray);
+      --number-opacity: 0.8;
+    }
+
+    .white:hover {
+      --title-color: var(--color-bg);
+      --text-color: var(--color-text-on-accent);
+      --line-color: var(--color-text-on-accent);
+      --line-opacity: 0.92;
+      --icon-color: var(--color-bg);
+      --number-color: var(--color-text-on-accent);
+      --number-opacity: 0.63;
+    }
+
+    .card:hover .paper-hover {
+      opacity: 1;
+    }
   }
 
   /* Фон картки */
@@ -285,10 +309,6 @@ const borders: Record<string, string> = {
   .paper-hover {
     opacity: 0;
     transition: opacity 0.35s;
-  }
-
-  .card:hover .paper-hover {
-    opacity: 1;
   }
 
   /* Вміст картки */
@@ -423,6 +443,7 @@ const borders: Record<string, string> = {
     .wide,
     .small {
       flex: none;
+      -webkit-tap-highlight-color: transparent;
       flex-direction: column;
       align-items: flex-start;
       justify-content: flex-start;
