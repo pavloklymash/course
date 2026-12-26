@@ -183,6 +183,13 @@ const rows = (count: number) => (count > 4 ? Math.ceil(count / 2) : count);
     transform: translateX(-50%);
   }
 
+  /* Аркуш довший за найдовший модуль: картка лише відкриває його нижню частину, сам папір не розтягується */
+  .card:not(.pinned) .paper {
+    object-fit: cover;
+    object-position: top;
+    border-radius: 0 0 calc(25 * var(--u)) calc(25 * var(--u));
+  }
+
   .pinned {
     --paper-height: max(578 * var(--u), 100% + 8 * var(--u));
   }
@@ -434,13 +441,6 @@ const rows = (count: number) => (count > 4 ? Math.ceil(count / 2) : count);
     /* М'яка тінь на попередній картці */
     .card::before {
       display: none;
-    }
-
-    /* Аркуш довший за найдовший модуль: картка лише відкриває його нижню частину, сам папір не розтягується */
-    .card:not(.pinned) .paper {
-      object-fit: cover;
-      object-position: top;
-      border-radius: 0 0 calc(25 * var(--u)) calc(25 * var(--u));
     }
 
     .paper {

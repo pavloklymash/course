@@ -64,6 +64,7 @@ const texture = await getImage({ src: image(images.texture) });
   }
 
   .label {
+    padding-left: 0.131em; /* літери цього шрифту зміщені вліво від центру */
     margin-bottom: -0.2em; /* хвостики букв трохи заходять на цифри */
     color: var(--color-accent);
     font-family: var(--font-accent);
@@ -86,8 +87,12 @@ const texture = await getImage({ src: image(images.texture) });
   }
 
   .title {
-    margin-top: calc(10 * var(--u));
-    color: var(--color-heading);
+    /* запас зверху, щоб градієнт не обрізав «Й» */
+    margin-top: calc(10 * var(--u) - 0.1em);
+    padding-top: 0.1em;
+    background: var(--grain), var(--gradient-h2);
+    background-clip: text;
+    color: transparent;
     font-family: var(--font-heading);
     font-size: var(--text-h2);
     font-weight: var(--weight-bold);
