@@ -7,6 +7,7 @@ import { image, srcset, svg, publicPath } from '../../utils/assets';
 
 const { title, description, button, features, start, intro, tag, motto, images } = content;
 const screenMask = `url("${svg(images.phoneScreenMask)}")`;
+// Заставка — перший кадр відео, тому перехід від неї до прев'ю непомітний
 const poster = await getImage({ src: image(images.phoneScreen.src) });
 ---
 
@@ -23,6 +24,7 @@ const poster = await getImage({ src: image(images.phoneScreen.src) });
 
     <Image class="star" src={image(images.star)} alt="" loading="eager" data-intro />
 
+    <link rel="preload" as="image" href={poster.src} fetchpriority="high" />
     <div class="phone-shadow"></div>
     <Image class="hand" src={image(images.hand)} alt="" width={1582} loading="eager" />
     <canvas class="hand-live" aria-hidden="true"></canvas>
@@ -30,7 +32,10 @@ const poster = await getImage({ src: image(images.phoneScreen.src) });
       <Image class="phone-frame" src={image(images.phoneFrame)} alt="" width={702} loading="eager" />
       <video
         class="phone-screen"
-        src={publicPath(intro.video)}
+        src={publicPath(intro.preview)}
+        data-preview={publicPath(intro.preview)}
+        data-video={publicPath(intro.video)}
+        preload="auto"
         poster={poster.src}
         aria-label={images.phoneScreen.alt}
         style={{ '--mask': screenMask }}
@@ -137,7 +142,7 @@ const poster = await getImage({ src: image(images.phoneScreen.src) });
       .to('.hero .start', { '--drawn': '100%', duration: 0.8, ease: 'sine.inOut' }, 2.45); // дата вже на місці
   });
 
-  // Прев'ю грає без звуку по колу. Клік по телефону — рука вирівнює його, і відео йде спочатку зі звуком.
+  // Коротке легке прев'ю грає без звуку по колу, повне відео вантажиться лише після кліку. Клік по телефону — рука вирівнює його, і відео йде спочатку зі звуком.
   // Ще один клік або кінець відео — рука вертається у своє положення, і знову грає прев'ю.
   const phone = document.querySelector<HTMLElement>('.hero .phone')!;
   const video = phone.querySelector('video')!;
@@ -161,7 +166,8 @@ const poster = await getImage({ src: image(images.phoneScreen.src) });
     raising = false;
     video.muted = true;
     video.loop = true;
-    video.currentTime = 0;
+    if (video.src.endsWith(video.dataset.video!)) video.src = video.dataset.preview!;
+    else video.currentTime = 0;
     if (!reducedMotion) video.play().catch(() => {});
     hand?.lower();
     update();
@@ -170,7 +176,6 @@ const poster = await getImage({ src: image(images.phoneScreen.src) });
   const watch = () => {
     video.muted = false;
     video.loop = false;
-    video.currentTime = 0;
     video
       .play()
       .then(() => {
@@ -184,9 +189,11 @@ const poster = await getImage({ src: image(images.phoneScreen.src) });
   const toggle = () => {
     if (raising) return;
     if (video.muted) {
-      if (!hand) return watch();
       raising = true;
       video.pause();
+      video.autoplay = false; // інакше повне відео почнеться саме, ще до кінця підйому
+      video.src = video.dataset.video!; // вантажиться, поки рука піднімає телефон
+      if (!hand) return watch();
       update();
       hand.raise();
       setTimeout(watch, RAISE_TIME);
