@@ -5,7 +5,7 @@ import Button from '../Button.astro';
 import content from '../../content/booking.json';
 import { image, svg } from '../../utils/assets';
 
-const { title, text, close, fields, error, button, images, sent, chat, failed, endpoint, telegram, message } = content;
+const { title, text, close, fields, error, button, images, chat, endpoint, telegram, message } = content;
 ---
 
 <dialog
@@ -51,18 +51,15 @@ const { title, text, close, fields, error, button, images, sent, chat, failed, e
         </div>
       ))}
 
-      <p class="failed" role="alert" hidden>{failed}</p>
       <div class="action">
         <Button type="submit" wide>{button}</Button>
       </div>
     </form>
 
-    {[{ name: 'sent', ...sent }, { name: 'chat', ...chat }].map((result) => (
-      <div class="result" data-result={result.name} tabindex="-1" hidden>
-        <p class="title">{result.title}</p>
-        <p class="text">{result.text}</p>
-      </div>
-    ))}
+    <div class="result" tabindex="-1" hidden>
+      <p class="title">{chat.title}</p>
+      <p class="text">{chat.text}</p>
+    </div>
   </div>
 </dialog>
 
@@ -72,18 +69,15 @@ const { title, text, close, fields, error, button, images, sent, chat, failed, e
   const dialog = document.querySelector<HTMLDialogElement>('.booking')!;
   const sheet = dialog.querySelector<HTMLElement>('.sheet')!;
   const form = dialog.querySelector<HTMLFormElement>('.form')!;
-  const failed = dialog.querySelector<HTMLElement>('.failed')!;
-  const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
   const inputs = [...form.querySelectorAll<HTMLInputElement>('.input')];
-  const results = [...dialog.querySelectorAll<HTMLElement>('.result')];
+  const result = dialog.querySelector<HTMLElement>('.result')!;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   let plan = '';
 
   function open(name: string) {
     plan = name;
     form.hidden = false;
-    results.forEach((result) => (result.hidden = true));
-    failed.hidden = true;
+    result.hidden = true;
     // Смуга прокрутки зникне: запам'ятовуємо її ширину, щоб сторінка під формою не поїхала вбік
     const root = document.documentElement;
     root.style.setProperty('--scrollbar', `${window.innerWidth - root.clientWidth}px`);
@@ -100,8 +94,7 @@ const { title, text, close, fields, error, button, images, sent, chat, failed, e
     gsap.to(dialog, { opacity: 0, duration: 0.25, ease: 'power1.in', overwrite: true, onComplete: () => dialog.close() });
   }
 
-  function showResult(name: string) {
-    const result = results.find((item) => item.dataset.result === name)!;
+  function showResult() {
     form.reset();
     update();
     form.hidden = true;
@@ -149,7 +142,7 @@ const { title, text, close, fields, error, button, images, sent, chat, failed, e
     });
   });
 
-  form.addEventListener('submit', async (event) => {
+  form.addEventListener('submit', (event) => {
     event.preventDefault();
     inputs.forEach((input) => setError(input, !input.checkValidity()));
     const wrong = inputs.find((input) => !input.checkValidity());
@@ -159,28 +152,20 @@ const { title, text, close, fields, error, button, images, sent, chat, failed, e
     inputs.forEach((input) => (values[input.name] = input.value.trim()));
     const { endpoint, telegram, message } = dialog.dataset;
 
-    // Адреси для заявок ще немає — відкриваємо чат із готовим повідомленням
-    if (!endpoint) {
-      const text = message!.replace(/\{(\w+)\}/g, (_, key) => values[key] || '—');
-      window.open(`${telegram}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-      return showResult('chat');
+    // Заявка тихо йде боту (public/send.php). keepalive — щоб дійшла, навіть коли телефон перемкнеться на Telegram
+    if (endpoint) {
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+        keepalive: true,
+      }).catch(() => {});
     }
 
-    failed.hidden = true;
-    submit.disabled = true;
-    try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(values),
-      });
-      if (!response.ok) throw new Error(String(response.status));
-      showResult('sent');
-    } catch {
-      failed.hidden = false;
-    } finally {
-      submit.disabled = false;
-    }
+    // І про всяк випадок відкриваємо чат із готовим повідомленням
+    const text = message!.replace(/\{(\w+)\}/g, (_, key) => values[key] || '—');
+    window.open(`${telegram}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    showResult();
   });
 </script>
 
@@ -304,11 +289,6 @@ const { title, text, close, fields, error, button, images, sent, chat, failed, e
   }
 
   .error,
-  .failed {
-    color: var(--color-error);
-    font-size: var(--text-form-note);
-    font-weight: var(--weight-medium);
-  }
 
   .box {
     position: relative;
@@ -360,11 +340,6 @@ const { title, text, close, fields, error, button, images, sent, chat, failed, e
   .input.invalid,
   .input.invalid::placeholder {
     color: var(--color-error);
-  }
-
-  .failed {
-    margin-top: calc(12 * var(--u));
-    text-align: center;
   }
 
   .action {

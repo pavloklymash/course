@@ -30,18 +30,13 @@
   ],
   "error": "Введи корректные данные",
   "button": "Забронировать место",
-  "endpoint": "",
+  "endpoint": "/send.php",
   "telegram": "https://t.me/pavlo_klymash",
   "message": "Привет! Хочу забронировать место на наставничестве.\nТариф: {plan}\nИмя: {name}\nTelegram: {telegram}\nInstagram: {instagram}",
-  "sent": {
-    "title": "Заявка отправлена",
-    "text": "Я свяжусь с тобой в Telegram в ближайшее время."
-  },
   "chat": {
     "title": "Остался один шаг",
     "text": "Я открыл чат в Telegram с готовым сообщением — просто отправь его."
   },
-  "failed": "Не получилось отправить. Попробуй еще раз или напиши мне в Telegram.",
   "images": {
     "paper": "booking/paper.webp",
     "crown": "booking/crown.svg",
