@@ -96,6 +96,7 @@
 
   /* Відступи. У Figma змінних немає — виміряно за макетами */
   --space-page: calc(22 * var(--u)); /* поля сторінки */
+  --header-height: calc(71 * var(--u)); /* закріплена шапка */
   --space-section: calc(96 * var(--u)); /* між секціями */
   --space-heading: calc(40 * var(--u)); /* заголовок → контент */
   --space-subheading: calc(24 * var(--u));                                          /* заголовок → підзаголовок */
@@ -150,6 +151,7 @@
     --leading-body: 1.3;
     --leading-menu: calc(30 * var(--u));
     --space-page: calc(70 * var(--u));
+    --header-height: calc(114 * var(--u));
     --space-section: calc(180 * var(--u));
     --space-heading: calc(80 * var(--u));
     --space-subheading: calc(24 * var(--u));

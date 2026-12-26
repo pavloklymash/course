@@ -23,7 +23,7 @@ document.addEventListener('click', (event) => {
   const screens = Math.abs(target.getBoundingClientRect().top) / window.innerHeight;
   moving?.kill();
   moving = gsap.to(window, {
-    scrollTo: { y: target, autoKill: false },
+    scrollTo: { y: target, offsetY: document.querySelector<HTMLElement>('.header')?.offsetHeight ?? 0, autoKill: false }, // не ховаємо заголовок під шапку
     duration: gsap.utils.clamp(0.8, 2, 0.8 + screens * 0.12),
     ease: 'power2.inOut',
   });

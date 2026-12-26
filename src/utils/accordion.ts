@@ -36,7 +36,7 @@ export function accordion(items: Item[], { reveal = false } = {}) {
     const top = box.top + from - closing;
     const bottom = top + box.height - body.offsetHeight + body.scrollHeight;
     // Вміщається на екран — зсуваємо рівно настільки, щоб було видно весь; ні — ставимо заголовок угорі
-    const highest = top - gap;
+    const highest = top - gap - (document.querySelector<HTMLElement>('.header')?.offsetHeight ?? 0); // нижче закріпленої шапки
     return Math.max(0, Math.min(highest, Math.max(from - closing, bottom + gap - window.innerHeight)));
   };
 
