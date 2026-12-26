@@ -236,6 +236,11 @@ const { title, text, close, fields, error, button, images, sent, chat, failed, e
     pointer-events: none;
   }
 
+  /* Корона прикрашає заголовок форми. Коли форма змінилась повідомленням, вона не потрібна */
+  .crown:has(~ .form[hidden]) {
+    display: none;
+  }
+
   .close {
     position: absolute;
     top: calc(12 * var(--u));
