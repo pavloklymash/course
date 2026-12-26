@@ -6,7 +6,7 @@
   },
   "button": { "text": "Стать участником", "href": "#pricing" },
   "features": ["8 недель обучения", "8 практических модулей", "Ограниченный набор"],
-  "start": { "label": "start", "date": "30.01.27" },
+  "start": { "label": "start", "date": "31.01.27" },
   "intro": { "lines": ["watch", "the intro"], "video": "/video/intro.mp4", "playLabel": "Смотреть видео со звуком", "pauseLabel": "Поставить на паузу" },
   "tag": ["Design", "AI"],
   "motto": ["Break the rules.", "Create your own."],
