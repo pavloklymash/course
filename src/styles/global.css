@@ -108,6 +108,19 @@ a {
   text-decoration: none;
 }
 
+/* Вікно меню чи форми отримує фокус саме, рамка навколо нього не потрібна */
+dialog {
+  outline: none;
+}
+
+/* На сенсорному екрані рамка фокуса лише заважає. Для клавіатури на комп'ютері вона лишається */
+@media (hover: none) and (pointer: coarse) {
+  a,
+  button {
+    outline: none;
+  }
+}
+
 /* М'яке натискання кнопок. Окрема властивість scale не чіпає transform самих кнопок */
 @media (prefers-reduced-motion: no-preference) {
   :is(.arrows .arrow, .social, .play, .burger, .menu-close, .booking .close) {

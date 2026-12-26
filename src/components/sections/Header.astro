@@ -30,6 +30,7 @@ const { logo, nav, navLabel, menu } = content;
 <!-- Меню для екранів до 768px -->
 <dialog
   class="menu"
+  tabindex="-1"
   aria-label={navLabel}
   style={{
     '--paper': `url("${image(menu.paper).src}")`,
@@ -58,6 +59,7 @@ const { logo, nav, navLabel, menu } = content;
 
   burger.addEventListener('click', () => {
     menu.showModal();
+    menu.focus(); // інакше браузер сам виділяє логотип синьою рамкою
     if (reduced.matches) return;
     gsap.fromTo(menu, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out', overwrite: true });
     gsap.fromTo(
