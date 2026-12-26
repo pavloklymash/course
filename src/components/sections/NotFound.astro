@@ -1,0 +1,117 @@
+---
+import { getImage } from 'astro:assets';
+import Button from '../Button.astro';
+import Lines from '../Lines.astro';
+import header from '../../content/header.json';
+import content from '../../content/not-found.json';
+import { image, svg, publicPath } from '../../utils/assets';
+
+const { label, code, title, text, button, images } = content;
+const { logo } = header;
+const texture = await getImage({ src: image(images.texture) });
+---
+
+<section
+  class="not-found"
+  style={{ '--texture': `url("${texture.src}")`, '--texture-mobile': `url("${image(images.textureMobile).src}")` }}
+>
+  <a class="logo" href={publicPath(logo.href)}>
+    <img class="logo-image" src={svg(logo.image)} alt={logo.alt} width="114" height="42" />
+  </a>
+
+  <p class="label" aria-hidden="true">{label}</p>
+  <p class="number" aria-hidden="true">{code}</p>
+  <h1 class="title">{title}</h1>
+  <p class="text"><Lines text={text} /></p>
+  <Button href={publicPath(button.href)}>{button.text}</Button>
+</section>
+
+<style>
+  .not-found {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: var(--header-height) var(--space-page);
+    text-align: center;
+  }
+
+  .not-found::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--texture) center 62% / cover no-repeat; /* горизонтальний залом паперу не йде крізь текст */
+  }
+
+  /* Там само, де логотип у шапці сайту */
+  .logo {
+    position: absolute;
+    top: 0;
+    left: var(--space-page);
+    display: flex;
+    align-items: center;
+    height: var(--header-height);
+  }
+
+  .logo-image {
+    width: calc(114 * var(--u));
+    height: auto;
+  }
+
+  .label {
+    margin-bottom: -0.2em; /* хвостики букв трохи заходять на цифри */
+    color: var(--color-accent);
+    font-family: var(--font-accent);
+    font-size: var(--text-accent);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-heading);
+  }
+
+  .number {
+    /* запас з боків, щоб градієнт не обрізав цифри */
+    padding: 0.05em 0.05em 0;
+    background: var(--grain), var(--gradient-h2);
+    background-clip: text;
+    color: transparent;
+    font-family: var(--font-heading);
+    font-size: var(--text-404);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-heading);
+  }
+
+  .title {
+    margin-top: calc(10 * var(--u));
+    color: var(--color-heading);
+    font-family: var(--font-heading);
+    font-size: var(--text-h2);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-heading);
+    text-transform: uppercase;
+  }
+
+  .text {
+    margin-block: calc(24 * var(--u)) calc(50 * var(--u));
+    font-size: var(--text-body);
+  }
+
+  @media (max-width: 767.98px) {
+    .not-found::before {
+      background-image: var(--texture-mobile);
+    }
+
+    .logo-image {
+      width: calc(74 * var(--u));
+    }
+
+    .text {
+      margin-block: calc(16 * var(--u)) calc(32 * var(--u));
+    }
+  }
+</style>

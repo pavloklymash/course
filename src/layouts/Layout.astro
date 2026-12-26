@@ -4,6 +4,13 @@ import Seo from '../components/Seo.astro';
 import site from '../content/site.json';
 import { publicPath } from '../utils/assets';
 
+interface Props {
+  title?: string; // свій заголовок вкладки; без нього — із site.json
+  hidden?: boolean; // не показувати сторінку в пошуку
+}
+
+const { title, hidden } = Astro.props;
+
 // Шрифти, потрібні на першому екрані, вантажимо одразу
 const fonts = ['bebas-neue-pro-bold', 'manrope-cyrillic', 'manrope-latin', 'deviantly-brush'];
 ---
@@ -13,7 +20,7 @@ const fonts = ['bebas-neue-pro-bold', 'manrope-cyrillic', 'manrope-latin', 'devi
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <Seo />
+    <Seo title={title} hidden={hidden} />
     {fonts.map((font) => <link rel="preload" href={publicPath(`/fonts/${font}.woff2`)} as="font" type="font/woff2" crossorigin />)}
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>

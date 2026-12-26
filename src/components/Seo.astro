@@ -4,25 +4,31 @@ import site from '../content/site.json';
 import { image, publicPath } from '../utils/assets';
 import { structuredData } from '../utils/structured-data';
 
+interface Props {
+  title?: string;
+  hidden?: boolean; // не показувати сторінку в пошуку
+}
+
+const { title = site.title, hidden = false } = Astro.props;
 const preview = image(site.preview.image);
 // Повні адреси потрібні пошуковикам і соцмережам, тож ці теги з'являються, коли в site.json вказано домен
 const url = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const previewUrl = Astro.site ? new URL(preview.src, Astro.site).href : undefined;
-const data = url && previewUrl ? JSON.stringify(structuredData(url, previewUrl)).replace(/</g, '\\u003c') : undefined;
+const data = !hidden && url && previewUrl ? JSON.stringify(structuredData(url, previewUrl)).replace(/</g, '\\u003c') : undefined;
 ---
 
-<title>{site.title}</title>
+<title>{title}</title>
 <meta name="description" content={site.description} />
 <meta name="author" content={site.author.name} />
-<meta name="robots" content="index, follow, max-image-preview:large" />
-{url && <link rel="canonical" href={url} />}
+<meta name="robots" content={hidden ? 'noindex' : 'index, follow, max-image-preview:large'} />
+{!hidden && url && <link rel="canonical" href={url} />}
 
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={site.name} />
 <meta property="og:locale" content={site.locale} />
-<meta property="og:title" content={site.title} />
+<meta property="og:title" content={title} />
 <meta property="og:description" content={site.description} />
-{url && <meta property="og:url" content={url} />}
+{!hidden && url && <meta property="og:url" content={url} />}
 {previewUrl && (
   <>
     <meta property="og:image" content={previewUrl} />
@@ -33,7 +39,7 @@ const data = url && previewUrl ? JSON.stringify(structuredData(url, previewUrl))
   </>
 )}
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content={site.title} />
+<meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={site.description} />
 
 <link rel="icon" href={publicPath('/favicon.ico')} sizes="32x32" />

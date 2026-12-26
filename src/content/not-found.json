@@ -1,0 +1,12 @@
+{
+  "pageTitle": "Страница не найдена — Klymash Study",
+  "label": "oops",
+  "code": "404",
+  "title": "Страница не найдена",
+  "text": "Возможно, ссылка устарела{br}или в адресе опечатка.{br}\nВернись на главную, там всё на месте.",
+  "button": { "text": "На главную", "href": "/" },
+  "images": {
+    "texture": "common/dark-texture.jpg",
+    "textureMobile": "common/mobile-texture-1.webp"
+  }
+}

@@ -1,0 +1,11 @@
+---
+import Layout from '../layouts/Layout.astro';
+import NotFound from '../components/sections/NotFound.astro';
+import content from '../content/not-found.json';
+---
+
+<Layout title={content.pageTitle} hidden>
+  <main>
+    <NotFound />
+  </main>
+</Layout>
