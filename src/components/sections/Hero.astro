@@ -25,6 +25,7 @@ const poster = await getImage({ src: image(images.phoneScreen.src) });
 
     <div class="phone-shadow"></div>
     <Image class="hand" src={image(images.hand)} alt="" width={1582} loading="eager" />
+    <canvas class="hand-live" aria-hidden="true"></canvas>
     <div class="phone">
       <Image class="phone-frame" src={image(images.phoneFrame)} alt="" width={702} loading="eager" />
       <video
@@ -48,6 +49,7 @@ const poster = await getImage({ src: image(images.phoneScreen.src) });
 
     <div class="fade"></div>
     <Image class="hand hand-front" src={image(images.hand)} alt="" width={1582} loading="eager" />
+    <canvas class="hand-live hand-live-front" aria-hidden="true"></canvas>
 
     <p class="intro" data-intro>{intro.lines.map((line) => <span>{line}{' '}</span>)}</p>
     <DrawnIcon class="arrow" src={images.arrow as 'hero/arrow.png'} data-intro />
@@ -56,7 +58,7 @@ const poster = await getImage({ src: image(images.phoneScreen.src) });
       type="button"
       aria-label={intro.playLabel}
       data-play-label={intro.playLabel}
-      data-pause-label={intro.pauseLabel}
+      data-close-label={intro.closeLabel}
     >
       <img class="play-ring" src={svg(images.playRing)} alt="" />
       <img class="play-icon" src={svg(images.play)} alt="" />
@@ -98,6 +100,7 @@ const poster = await getImage({ src: image(images.phoneScreen.src) });
 <script>
   import { gsap } from 'gsap';
   import { drawIcon } from '../../utils/icon-animations';
+  import { handPose } from '../../utils/hand-pose';
 
   // Поява першого екрана: текст → корона й зірочка → малюються стрілка до телефона й коло навколо дати
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
@@ -134,40 +137,61 @@ const poster = await getImage({ src: image(images.phoneScreen.src) });
       .to('.hero .start', { '--drawn': '100%', duration: 0.8, ease: 'sine.inOut' }, 2.45); // дата вже на місці
   });
 
-  // Прев'ю грає без звуку по колу. Клік по телефону — спочатку зі звуком,
-  // наступні кліки — пауза / продовження. Після кінця повертається прев'ю.
+  // Прев'ю грає без звуку по колу. Клік по телефону — рука вирівнює його, і відео йде спочатку зі звуком.
+  // Ще один клік або кінець відео — рука вертається у своє положення, і знову грає прев'ю.
   const phone = document.querySelector<HTMLElement>('.hero .phone')!;
   const video = phone.querySelector('video')!;
   const button = document.querySelector<HTMLButtonElement>('.hero .play')!;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hand = reducedMotion ? null : handPose(document.querySelector<HTMLElement>('.hero')!);
+  // Відео стартує, коли телефон майже рівний. Довше секунди чекати не можна: Safari заборонить звук
+  const RAISE_TIME = 700;
+  let raising = false;
 
   const update = () => {
-    const watching = !video.muted && !video.paused;
+    const watching = raising || (!video.muted && !video.paused);
     button.classList.toggle('is-hidden', watching);
     button.setAttribute(
       'aria-label',
-      (watching ? button.dataset.pauseLabel : button.dataset.playLabel) ?? '',
+      (watching ? button.dataset.closeLabel : button.dataset.playLabel) ?? '',
     );
   };
 
   const showPreview = () => {
+    raising = false;
     video.muted = true;
     video.loop = true;
     video.currentTime = 0;
     if (!reducedMotion) video.play().catch(() => {});
+    hand?.lower();
     update();
   };
 
+  const watch = () => {
+    video.muted = false;
+    video.loop = false;
+    video.currentTime = 0;
+    video
+      .play()
+      .then(() => {
+        raising = false;
+        update();
+      })
+      // Відео немає або його заборонено: показуємо рівний телефон і повертаємо руку
+      .catch(() => setTimeout(showPreview, hand ? 2500 : 0));
+  };
+
   const toggle = () => {
+    if (raising) return;
     if (video.muted) {
-      video.muted = false;
-      video.loop = false;
-      video.currentTime = 0;
-      video.play().catch(showPreview);
-    } else if (video.paused) {
-      video.play().catch(() => {});
-    } else {
+      if (!hand) return watch();
+      raising = true;
       video.pause();
+      update();
+      hand.raise();
+      setTimeout(watch, RAISE_TIME);
+    } else {
+      showPreview();
     }
   };
 
@@ -280,6 +304,24 @@ const poster = await getImage({ src: image(images.phoneScreen.src) });
     height: calc(689.1 * var(--u));
   }
 
+  /* Полотно, на якому рука рухається. На 20% ширше за фото з кожного боку, як у hand-pose.ts */
+  .hand-live {
+    top: calc(372.2 * var(--u));
+    left: calc(232.8 * var(--u));
+    width: calc(1107.5 * var(--u));
+    height: calc(964.7 * var(--u));
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  :global(.hand-moves) .hand {
+    visibility: hidden;
+  }
+
+  :global(.hand-moves) .hand-live {
+    visibility: visible;
+  }
+
   /* Великий палець поверх телефона */
   .hand-front {
     clip-path: inset(0 49.8% 0 0);
@@ -319,7 +361,7 @@ const poster = await getImage({ src: image(images.phoneScreen.src) });
     border: 0;
     border-radius: 50%;
     background: none;
-    backdrop-filter: blur(calc(6 * var(--u)));
+    backdrop-filter: blur(calc(2 * var(--u)));
     cursor: pointer;
     transition: transform 0.2s, opacity 0.2s;
   }
@@ -335,6 +377,7 @@ const poster = await getImage({ src: image(images.phoneScreen.src) });
 
   .play-ring {
     width: 100%;
+    opacity: 0.6;
   }
 
   .play-icon {
@@ -666,6 +709,14 @@ const poster = await getImage({ src: image(images.phoneScreen.src) });
       mask-image: linear-gradient(#000 48%, rgb(0 0 0 / 0.88) 67%, rgb(0 0 0 / 0.77) 81%, rgb(0 0 0 / 0.55) 90%, transparent);
     }
 
+    .hand-live {
+      top: calc(589.6 * var(--u));
+      left: calc(-167 * var(--u));
+      width: calc(574 * var(--u));
+      height: calc(499.8 * var(--u));
+      mask-image: linear-gradient(#000 48.6%, rgb(0 0 0 / 0.88) 62.1%, rgb(0 0 0 / 0.77) 72.1%, rgb(0 0 0 / 0.55) 78.6%, transparent 85.7%);
+    }
+
     .phone-shadow {
       top: calc(568.2 * var(--u));
       left: calc(132.7 * var(--u));
@@ -691,7 +742,7 @@ const poster = await getImage({ src: image(images.phoneScreen.src) });
       left: calc(184 * var(--u));
       width: calc(52 * var(--u));
       height: calc(52 * var(--u));
-      backdrop-filter: blur(calc(4 * var(--u)));
+      backdrop-filter: blur(calc(1 * var(--u)));
     }
   }
 </style>
