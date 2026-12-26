@@ -1,0 +1,40 @@
+# Після кожної зміни в main збирає сайт і кладе готові файли в гілку hostinger. Звідти їх забирає хостинг
+name: Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hostinger
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Готові файли в гілку hostinger
+        env:
+          REPO: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+        run: |
+          # Продовжуємо історію гілки, щоб хостинг міг просто забрати зміни
+          git clone -q --depth 1 -b hostinger "$REPO" old || git init -q -b hostinger old
+          mv old/.git dist/.git
+          cd dist
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Збірка ${GITHUB_SHA::7}"
+          git push -q "$REPO" hostinger
